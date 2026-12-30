@@ -54,6 +54,11 @@ void main() {
     expect(find.text('Over 19,500 Spoken Tongues'), findsOneWidget);
     expect(find.text('How Dialects Evolved'), findsOneWidget);
     expect(find.text('Sangam Roots'), findsOneWidget);
+    expect(find.text('Regional Cultural Galleries'), findsOneWidget);
+    expect(find.text('Clothing'), findsOneWidget);
+    expect(find.text('Festivals'), findsOneWidget);
+    expect(find.text('Foods'), findsOneWidget);
+    expect(find.text('Symbols'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();

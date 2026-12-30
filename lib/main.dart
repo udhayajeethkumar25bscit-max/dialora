@@ -1106,6 +1106,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 28),
 
+        // Cultural Image Galleries
+        const _CulturalGallerySection(),
+
+        const SizedBox(height: 28),
+
         // Traditions section
         const Text(
           'Culture Through Language',
@@ -5805,6 +5810,428 @@ class _DialectTimelineSectionState extends State<_DialectTimelineSection> {
           }),
         ],
       ),
+    );
+  }
+}
+
+class _GalleryItem {
+  const _GalleryItem({
+    required this.title,
+    required this.category,
+    required this.region,
+    required this.description,
+    required this.icon,
+    required this.gradientStart,
+    required this.gradientEnd,
+  });
+
+  final String title;
+  final String category; // Clothing, Festivals, Foods, Symbols
+  final String region;
+  final String description;
+  final IconData icon;
+  final Color gradientStart;
+  final Color gradientEnd;
+}
+
+const List<_GalleryItem> _culturalGalleryItems = [
+  _GalleryItem(
+    title: 'Kanchipuram Silk & Veshti',
+    category: 'Clothing',
+    region: 'South',
+    description: 'Woven with rich zari borders, worn during temple festivals, weddings, and family gatherings across Tamil Nadu.',
+    icon: Icons.checkroom_rounded,
+    gradientStart: Color(0xFFC25E3B),
+    gradientEnd: Color(0xFF7D2E2A),
+  ),
+  _GalleryItem(
+    title: 'Pongal Harvest Festival',
+    category: 'Festivals',
+    region: 'South',
+    description: 'Four-day harvest celebration featuring kolam artwork, sweet rice cooked in clay pots, and heartfelt thanks to nature.',
+    icon: Icons.celebration_rounded,
+    gradientStart: Color(0xFFD9822B),
+    gradientEnd: Color(0xFFA84C24),
+  ),
+  _GalleryItem(
+    title: 'Banarasi Silk & Kurta',
+    category: 'Clothing',
+    region: 'North',
+    description: 'Fine brocade craftsmanship from Uttar Pradesh celebrated across North Indian ceremonies and folk performances.',
+    icon: Icons.checkroom_rounded,
+    gradientStart: Color(0xFF2B6B6A),
+    gradientEnd: Color(0xFF1A3E4C),
+  ),
+  _GalleryItem(
+    title: 'Litti Chokha & Sattu',
+    category: 'Foods',
+    region: 'North',
+    description: 'Smoky roasted dough balls paired with spiced mashed vegetables, a beloved staple across Bihar and eastern UP.',
+    icon: Icons.restaurant_rounded,
+    gradientStart: Color(0xFF8E5A2B),
+    gradientEnd: Color(0xFF5C3419),
+  ),
+  _GalleryItem(
+    title: 'Durga Puja & Dhunuchi',
+    category: 'Festivals',
+    region: 'East',
+    description: 'Vibrant autumn festival uniting art pandals, rhythmic dhak drums, and Bengali literary gatherings.',
+    icon: Icons.celebration_rounded,
+    gradientStart: Color(0xFFB37B24),
+    gradientEnd: Color(0xFF7A4519),
+  ),
+  _GalleryItem(
+    title: 'Coastal Fish Curry & Rice',
+    category: 'Foods',
+    region: 'West',
+    description: 'Fragrant coconut, kokum, and local spices reflecting Goa’s maritime heritage and Konkani kitchen traditions.',
+    icon: Icons.restaurant_rounded,
+    gradientStart: Color(0xFF4A5D9E),
+    gradientEnd: Color(0xFF263363),
+  ),
+  _GalleryItem(
+    title: 'Kolam & Lotus Motifs',
+    category: 'Symbols',
+    region: 'South',
+    description: 'Geometric rice-flour patterns drawn at doorsteps each morning to invite warmth, prosperity, and community spirit.',
+    icon: Icons.auto_awesome_rounded,
+    gradientStart: Color(0xFF9C4D64),
+    gradientEnd: Color(0xFF582942),
+  ),
+  _GalleryItem(
+    title: 'Gamosa & Bihu Drum',
+    category: 'Symbols',
+    region: 'Northeast',
+    description: 'Handwoven white cotton cloth with crimson borders presented as a cherished token of respect and Assamese hospitality.',
+    icon: Icons.auto_awesome_rounded,
+    gradientStart: Color(0xFF5E7A3C),
+    gradientEnd: Color(0xFF334A22),
+  ),
+];
+
+class _CulturalGallerySection extends StatefulWidget {
+  const _CulturalGallerySection();
+
+  @override
+  State<_CulturalGallerySection> createState() =>
+      _CulturalGallerySectionState();
+}
+
+class _CulturalGallerySectionState extends State<_CulturalGallerySection> {
+  static const List<String> _categories = [
+    'All',
+    'Clothing',
+    'Festivals',
+    'Foods',
+    'Symbols',
+  ];
+
+  String _selectedCategory = 'All';
+
+  List<_GalleryItem> get _filteredItems {
+    if (_selectedCategory == 'All') return _culturalGalleryItems;
+    return _culturalGalleryItems
+        .where((item) => item.category == _selectedCategory)
+        .toList();
+  }
+
+  void _showGalleryPreview(_GalleryItem item) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: const Color(0xFFFAF6F0),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 170,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [item.gradientStart, item.gradientEnd],
+                  ),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Icon(
+                        item.icon,
+                        size: 68,
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                    ),
+                    Positioned(
+                      top: 12,
+                      left: 14,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.28),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          '${item.region} • ${item.category}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1F2A44),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      item.description,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: Color(0xFF3E4759),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF1F2A44),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Close'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _filteredItems;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: const [
+            Icon(
+              Icons.photo_library_rounded,
+              color: Color(0xFFC25E3B),
+              size: 22,
+            ),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Regional Cultural Galleries',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1F2A44),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Explore traditional clothing, festivals, foods, and cultural symbols connected to each region.',
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF5A6478)),
+        ),
+        const SizedBox(height: 12),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _categories.map((category) {
+              final selected = _selectedCategory == category;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(category),
+                  selected: selected,
+                  onSelected: (_) =>
+                      setState(() => _selectedCategory = category),
+                  selectedColor: const Color(0xFF1F2A44),
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: selected
+                        ? const Color(0xFF1F2A44)
+                        : const Color(0xFFEAE2D6),
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? Colors.white : const Color(0xFF1F2A44),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final columns = width >= 720
+                ? 4
+                : width >= 460
+                ? 2
+                : 1;
+            const spacing = 12.0;
+            final cardWidth = (width - spacing * (columns - 1)) / columns;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: items.map((item) {
+                return SizedBox(
+                  width: cardWidth,
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _showGalleryPreview(item),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFEAE2D6)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: 112,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    item.gradientStart,
+                                    item.gradientEnd,
+                                  ],
+                                ),
+                              ),
+                              child: Stack(
+                                children: [
+                                  Positioned(
+                                    right: -12,
+                                    bottom: -14,
+                                    child: Icon(
+                                      item.icon,
+                                      size: 74,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.18,
+                                      ),
+                                    ),
+                                  ),
+                                  Center(
+                                    child: Icon(
+                                      item.icon,
+                                      size: 38,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 8,
+                                    left: 8,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.28,
+                                        ),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        item.region,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.category.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.6,
+                                      color: item.gradientStart,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF1F2A44),
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
     );
   }
 }
