@@ -79,6 +79,19 @@ void main() {
     expect(find.text('Listening Progress'), findsOneWidget);
     expect(find.text('Play'), findsWidgets);
 
+    await tester.tap(find.text('Play').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Pause'), findsOneWidget);
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Resume'), findsOneWidget);
+    await tester.tap(find.byTooltip('Stop'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Play'), findsWidgets);
+
     await tester.tap(find.text('Activities'));
     await tester.pumpAndSettle();
     expect(find.text('Interactive Flashcards'), findsOneWidget);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'audio_service.dart';
+
 void main() {
   runApp(const DialoraApp());
 }
@@ -1357,7 +1359,6 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isDesktop = screenWidth >= 1024;
     final isTablet = screenWidth >= 600 && !isDesktop;
@@ -1377,16 +1378,30 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
         titleSpacing: horizontalPadding,
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.public_rounded,
-                color: Colors.white,
-                size: 20,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/images/dialora_icon.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF3B1D8F), Color(0xFF2563EB), Color(0xFF06B6D4)],
+                      begin: Alignment.bottomLeft,
+                      end: Alignment.topRight,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.graphic_eq_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -2482,9 +2497,31 @@ class DialectDetailPage extends StatefulWidget {
 }
 
 class _DialectDetailPageState extends State<DialectDetailPage> {
-  bool _isPlaying = false;
+  final DialoraAudioService _audioService = DialoraAudioService.instance;
   bool _isSlowMode = false;
   late bool _isSaved = widget.isSaved;
+
+  String get _audioId => 'detail:${widget.dialect.name}';
+
+  @override
+  void initState() {
+    super.initState();
+    _audioService.addListener(_onAudioChanged);
+  }
+
+  @override
+  void dispose() {
+    _audioService.removeListener(_onAudioChanged);
+    if (_audioService.activeId == _audioId) {
+      _audioService.stop();
+    }
+    super.dispose();
+  }
+
+  void _onAudioChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
 
   void _handleToggleSave() {
     setState(() => _isSaved = !_isSaved);
@@ -2500,18 +2537,48 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
     ];
   }
 
-  void _toggleAudio() {
-    setState(() => _isPlaying = !_isPlaying);
+  Future<void> _toggleAudio() async {
+    final prevState = _audioService.stateFor(_audioId);
+    await _audioService.togglePlayPause(
+      id: _audioId,
+      text: widget.dialect.greeting,
+      language: widget.dialect.language,
+      slowMode: _isSlowMode,
+    );
+    if (!mounted) return;
+    final nextState = _audioService.stateFor(_audioId);
+    String message;
+    if (nextState == DialoraPlaybackState.error) {
+      message = _audioService.errorMessage ?? 'Unable to play pronunciation.';
+    } else if (nextState == DialoraPlaybackState.paused) {
+      message = 'Paused ${widget.dialect.name} pronunciation.';
+    } else if (nextState == DialoraPlaybackState.playing ||
+        nextState == DialoraPlaybackState.loading) {
+      message = prevState == DialoraPlaybackState.paused
+          ? 'Resuming ${widget.dialect.name} pronunciation.'
+          : 'Playing pronunciation (${_isSlowMode ? '0.75x slow' : '1x normal'}): "${widget.dialect.greeting}"';
+    } else {
+      message = 'Pronunciation stopped.';
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 2),
-          content: Text(
-            _isPlaying
-                ? 'Playing pronunciation (${_isSlowMode ? 'slow' : 'normal'}): "${widget.dialect.greeting}"'
-                : 'Pronunciation stopped.',
-          ),
+          content: Text(message),
+        ),
+      );
+  }
+
+  Future<void> _stopAudio() async {
+    await _audioService.stop();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 2),
+          content: Text('Pronunciation stopped.'),
         ),
       );
   }
@@ -2520,6 +2587,10 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
   Widget build(BuildContext context) {
     final dialect = widget.dialect;
     final characteristics = _characteristicsFor(dialect);
+    final playbackState = _audioService.stateFor(_audioId);
+    final isPlaying = playbackState == DialoraPlaybackState.playing;
+    final isLoading = playbackState == DialoraPlaybackState.loading;
+    final isPaused = playbackState == DialoraPlaybackState.paused;
 
     return Scaffold(
       appBar: AppBar(
@@ -2685,17 +2756,41 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
                                 backgroundColor: dialect.accent,
                                 foregroundColor: Colors.white,
                               ),
-                              icon: Icon(
-                                _isPlaying
-                                    ? Icons.stop_rounded
-                                    : Icons.play_arrow_rounded,
-                              ),
+                              icon: isLoading
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Icon(
+                                      isPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                    ),
                               label: Text(
-                                _isPlaying
-                                    ? 'Stop Audio'
+                                isLoading
+                                    ? 'Loading...'
+                                    : isPlaying
+                                    ? 'Pause'
+                                    : isPaused
+                                    ? 'Resume'
                                     : 'Play Pronunciation',
                               ),
                             ),
+                            if (isPlaying || isPaused) ...[
+                              const SizedBox(width: 8),
+                              IconButton(
+                                onPressed: _stopAudio,
+                                tooltip: 'Stop Audio',
+                                icon: Icon(
+                                  Icons.stop_circle_outlined,
+                                  color: dialect.accent,
+                                ),
+                              ),
+                            ],
                             const SizedBox(width: 14),
                             Expanded(
                               child: Row(
@@ -2717,9 +2812,9 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
                                     duration: const Duration(milliseconds: 250),
                                     margin: const EdgeInsets.only(right: 4),
                                     width: 4,
-                                    height: _isPlaying ? heights[i] : 8,
+                                    height: isPlaying ? heights[i] : 8,
                                     decoration: BoxDecoration(
-                                      color: _isPlaying
+                                      color: isPlaying
                                           ? dialect.accent
                                           : const Color(0xFFDAD3C6),
                                       borderRadius: BorderRadius.circular(4),
@@ -3110,8 +3205,8 @@ class _ListenAndLearnSection extends StatefulWidget {
 }
 
 class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
+  final DialoraAudioService _audioService = DialoraAudioService.instance;
   String _selectedDialectName = 'All';
-  String? _playingId;
   bool _slowMode = false;
   final Set<String> _listenedIds = <String>{};
 
@@ -3127,6 +3222,23 @@ class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
       )
       .toList();
 
+  @override
+  void initState() {
+    super.initState();
+    _audioService.addListener(_onAudioChanged);
+  }
+
+  @override
+  void dispose() {
+    _audioService.removeListener(_onAudioChanged);
+    super.dispose();
+  }
+
+  void _onAudioChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
   List<_ListenSample> get _visibleSamples {
     if (_selectedDialectName == 'All') return _samples;
     return _samples
@@ -3134,25 +3246,55 @@ class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
         .toList();
   }
 
-  void _togglePlay(_ListenSample sample) {
-    final willPlay = _playingId != sample.id;
-    setState(() {
-      _playingId = willPlay ? sample.id : null;
-      if (willPlay) {
-        _listenedIds.add(sample.id);
-      }
-    });
+  Future<void> _togglePlay(_ListenSample sample) async {
+    final prevState = _audioService.stateFor(sample.id);
+    if (prevState == DialoraPlaybackState.idle ||
+        prevState == DialoraPlaybackState.error) {
+      setState(() => _listenedIds.add(sample.id));
+    }
+
+    await _audioService.togglePlayPause(
+      id: sample.id,
+      text: sample.phrase,
+      language: sample.dialect.language,
+      slowMode: _slowMode,
+    );
+
+    if (!mounted) return;
+    final nextState = _audioService.stateFor(sample.id);
+    String message;
+    if (nextState == DialoraPlaybackState.error) {
+      message = _audioService.errorMessage ?? 'Could not play ${sample.dialect.name} audio.';
+    } else if (nextState == DialoraPlaybackState.paused) {
+      message = 'Paused ${sample.dialect.name} pronunciation.';
+    } else if (nextState == DialoraPlaybackState.playing ||
+        nextState == DialoraPlaybackState.loading) {
+      message = prevState == DialoraPlaybackState.paused
+          ? 'Resuming ${sample.dialect.name} pronunciation.'
+          : 'Playing ${sample.dialect.name} (${_slowMode ? '0.75x slow' : '1x normal'}): "${sample.phrase}"';
+    } else {
+      message = 'Stopped ${sample.dialect.name} pronunciation.';
+    }
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 2),
-          content: Text(
-            willPlay
-                ? 'Playing ${sample.dialect.name} (${_slowMode ? '0.75x slow' : '1x normal'}): "${sample.phrase}"'
-                : 'Stopped ${sample.dialect.name} pronunciation.',
-          ),
+          content: Text(message),
+        ),
+      );
+  }
+
+  Future<void> _stopSample(_ListenSample sample) async {
+    await _audioService.stop();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text('Stopped ${sample.dialect.name} pronunciation.'),
         ),
       );
   }
@@ -3299,7 +3441,11 @@ class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
 
         // Sample Pronunciation Cards
         ...visible.map((sample) {
-          final isPlaying = _playingId == sample.id;
+          final playbackState = _audioService.stateFor(sample.id);
+          final isPlaying = playbackState == DialoraPlaybackState.playing;
+          final isLoading = playbackState == DialoraPlaybackState.loading;
+          final isPaused = playbackState == DialoraPlaybackState.paused;
+          final hasError = playbackState == DialoraPlaybackState.error;
           final listened = _listenedIds.contains(sample.id);
           final color = sample.dialect.accent;
 
@@ -3384,22 +3530,57 @@ class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
                     FilledButton.icon(
                       onPressed: () => _togglePlay(sample),
                       style: FilledButton.styleFrom(
-                        backgroundColor: color,
+                        backgroundColor: hasError ? Colors.red.shade700 : color,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
                         ),
                       ),
-                      icon: Icon(
-                        isPlaying
-                            ? Icons.stop_rounded
-                            : Icons.play_arrow_rounded,
-                        size: 20,
+                      icon: isLoading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(
+                              isPlaying
+                                  ? Icons.pause_rounded
+                                  : isPaused
+                                  ? Icons.play_arrow_rounded
+                                  : hasError
+                                  ? Icons.refresh_rounded
+                                  : Icons.play_arrow_rounded,
+                              size: 20,
+                            ),
+                      label: Text(
+                        isLoading
+                            ? 'Loading'
+                            : isPlaying
+                            ? 'Pause'
+                            : isPaused
+                            ? 'Resume'
+                            : hasError
+                            ? 'Retry'
+                            : 'Play',
                       ),
-                      label: Text(isPlaying ? 'Stop' : 'Play'),
                     ),
-                    const SizedBox(width: 12),
+                    if (isPlaying || isPaused) ...[
+                      const SizedBox(width: 6),
+                      IconButton(
+                        onPressed: () => _stopSample(sample),
+                        tooltip: 'Stop',
+                        icon: Icon(
+                          Icons.stop_circle_outlined,
+                          color: color,
+                          size: 22,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: 8),
                     Row(
                       children: List.generate(7, (i) {
                         const bars = [8.0, 16.0, 12.0, 20.0, 14.0, 18.0, 9.0];
