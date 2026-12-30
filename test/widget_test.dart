@@ -114,4 +114,24 @@ void main() {
     expect(find.text('Quiz Score Breakdown'), findsOneWidget);
     expect(find.text('Learning Record'), findsOneWidget);
   });
+
+  testWidgets('Dialora adapts cleanly on desktop and mobile widths', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(const DialoraApp());
+    expect(find.text('Dialora'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.text('Dialora'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+  });
 }
