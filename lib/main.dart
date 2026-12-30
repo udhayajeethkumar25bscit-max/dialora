@@ -645,76 +645,139 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Hero section
+        // Large hero section with colorful regional dialect map illustration
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            color: const Color(0xFF1F2A44),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'REGIONAL VOICES & HERITAGE',
-                  style: TextStyle(
-                    color: Color(0xFFF3C6A8),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Discover Regional Dialects & Living Culture',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Dialora connects you with local expressions, greetings, and cultural stories that keep every region’s voice alive.',
-                style: TextStyle(
-                  color: Color(0xFFD6DCE8),
-                  fontSize: 15,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 22),
-              FilledButton.icon(
-                onPressed: _scrollToDialects,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFC25E3B),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                icon: const Icon(Icons.explore_rounded, size: 18),
-                label: const Text(
-                  'Explore Dialects',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1F2A44), Color(0xFF283A5E), Color(0xFF1B3A4B)],
+            ),
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF1F2A44).withValues(alpha: 0.16),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
             ],
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 680;
+              final heroText = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'REGIONAL VOICES & HERITAGE',
+                      style: TextStyle(
+                        color: Color(0xFFF3C6A8),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Discover Regional Dialects & Living Culture',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: isWide ? 36 : 30,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Dialora connects you with local expressions, greetings, and cultural stories across regions — tap any colored area on the map to explore its voice.',
+                    style: TextStyle(
+                      color: Color(0xFFD6DCE8),
+                      fontSize: 15,
+                      height: 1.55,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 10,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: _scrollToDialects,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFFC25E3B),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.explore_rounded, size: 18),
+                        label: const Text(
+                          'Explore Dialects',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _selectTab(1),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.35),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.search_rounded, size: 18),
+                        label: const Text(
+                          'Search Map',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+
+              final mapWidget = _DialectMapIllustration(
+                dialects: _featuredDialects,
+                onDialectTap: _showDialectDetails,
+              );
+
+              if (isWide) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 5, child: heroText),
+                    const SizedBox(width: 28),
+                    Expanded(flex: 5, child: mapWidget),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [heroText, const SizedBox(height: 24), mapWidget],
+              );
+            },
           ),
         ),
 
@@ -1055,4 +1118,326 @@ class _DialectCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DialectMapIllustration extends StatelessWidget {
+  const _DialectMapIllustration({
+    required this.dialects,
+    required this.onDialectTap,
+  });
+
+  final List<DialectInfo> dialects;
+  final ValueChanged<DialectInfo> onDialectTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final pinPositions = <Alignment>[
+      const Alignment(0.32, 0.56), // Kongu Tamil
+      const Alignment(0.28, -0.32), // Bhojpuri
+      const Alignment(-0.22, 0.36), // Konkani
+      const Alignment(-0.56, -0.44), // Scots
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF142138).withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.map_rounded, size: 15, color: Color(0xFFF3C6A8)),
+              const SizedBox(width: 6),
+              const Text(
+                'Regional Dialect Map',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${dialects.length} Regions',
+                  style: const TextStyle(
+                    color: Color(0xFFD6DCE8),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 230,
+            width: double.infinity,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(painter: _DialectMapPainter()),
+                  ),
+                  ...List.generate(
+                    dialects.length.clamp(0, pinPositions.length),
+                    (index) {
+                      final dialect = dialects[index];
+                      return Align(
+                        alignment: pinPositions[index],
+                        child: _MapRegionPin(
+                          label: dialect.name,
+                          color: dialect.accent,
+                          onTap: () => onDialectTap(dialect),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            children: dialects.map((dialect) {
+              return InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onDialectTap(dialect),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: dialect.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        dialect.name,
+                        style: const TextStyle(
+                          color: Color(0xFFD6DCE8),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MapRegionPin extends StatelessWidget {
+  const _MapRegionPin({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1A2E).withValues(alpha: 0.88),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: color, width: 1.4),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.4),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialectMapPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Ocean / background gradient
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF1A3152), Color(0xFF18435A), Color(0xFF162A44)],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
+
+    // Subtle latitude/longitude grid
+    final gridPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.06)
+      ..strokeWidth = 1;
+    for (double x = w * 0.16; x < w; x += w * 0.16) {
+      canvas.drawLine(Offset(x, 0), Offset(x, h), gridPaint);
+    }
+    for (double y = h * 0.2; y < h; y += h * 0.2) {
+      canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
+    }
+
+    // Stylized colorful dialect zones
+    final scotsZone = Path()
+      ..moveTo(w * 0.04, h * 0.14)
+      ..quadraticBezierTo(w * 0.26, h * 0.04, w * 0.36, h * 0.22)
+      ..quadraticBezierTo(w * 0.40, h * 0.42, w * 0.20, h * 0.44)
+      ..quadraticBezierTo(w * 0.02, h * 0.42, w * 0.04, h * 0.14)
+      ..close();
+    canvas.drawPath(
+      scotsZone,
+      Paint()..color = const Color(0xFF9C5B84).withValues(alpha: 0.72),
+    );
+    canvas.drawPath(
+      scotsZone,
+      Paint()
+        ..color = const Color(0xFFF3B7D5).withValues(alpha: 0.38)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    final bhojpuriZone = Path()
+      ..moveTo(w * 0.46, h * 0.12)
+      ..quadraticBezierTo(w * 0.78, h * 0.04, w * 0.94, h * 0.24)
+      ..quadraticBezierTo(w * 0.96, h * 0.44, w * 0.68, h * 0.48)
+      ..quadraticBezierTo(w * 0.42, h * 0.46, w * 0.46, h * 0.12)
+      ..close();
+    canvas.drawPath(
+      bhojpuriZone,
+      Paint()..color = const Color(0xFF2D8C85).withValues(alpha: 0.75),
+    );
+    canvas.drawPath(
+      bhojpuriZone,
+      Paint()
+        ..color = const Color(0xFF9CECE4).withValues(alpha: 0.38)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    final konkaniZone = Path()
+      ..moveTo(w * 0.18, h * 0.50)
+      ..quadraticBezierTo(w * 0.46, h * 0.46, w * 0.54, h * 0.66)
+      ..quadraticBezierTo(w * 0.50, h * 0.88, w * 0.24, h * 0.86)
+      ..quadraticBezierTo(w * 0.10, h * 0.74, w * 0.18, h * 0.50)
+      ..close();
+    canvas.drawPath(
+      konkaniZone,
+      Paint()..color = const Color(0xFF516BC4).withValues(alpha: 0.76),
+    );
+    canvas.drawPath(
+      konkaniZone,
+      Paint()
+        ..color = const Color(0xFFB5C7FF).withValues(alpha: 0.38)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    final konguZone = Path()
+      ..moveTo(w * 0.54, h * 0.54)
+      ..quadraticBezierTo(w * 0.86, h * 0.48, w * 0.94, h * 0.72)
+      ..quadraticBezierTo(w * 0.90, h * 0.94, w * 0.62, h * 0.92)
+      ..quadraticBezierTo(w * 0.46, h * 0.82, w * 0.54, h * 0.54)
+      ..close();
+    canvas.drawPath(
+      konguZone,
+      Paint()..color = const Color(0xFFD96D43).withValues(alpha: 0.80),
+    );
+    canvas.drawPath(
+      konguZone,
+      Paint()
+        ..color = const Color(0xFFFFD0B8).withValues(alpha: 0.42)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    // Connecting cultural routes (curved dotted arcs)
+    final routePaint = Paint()
+      ..color = const Color(0xFFF6D5A9).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final routes = [
+      (Offset(w * 0.22, h * 0.28), Offset(w * 0.66, h * 0.28)),
+      (Offset(w * 0.38, h * 0.68), Offset(w * 0.66, h * 0.74)),
+      (Offset(w * 0.66, h * 0.34), Offset(w * 0.66, h * 0.68)),
+    ];
+
+    for (final (start, end) in routes) {
+      final mid = Offset((start.dx + end.dx) / 2, (start.dy + end.dy) / 2 - 14);
+      final path = Path()
+        ..moveTo(start.dx, start.dy)
+        ..quadraticBezierTo(mid.dx, mid.dy, end.dx, end.dy);
+      for (final metric in path.computeMetrics()) {
+        double distance = 0;
+        while (distance < metric.length) {
+          canvas.drawPath(
+            metric.extractPath(distance, distance + 5),
+            routePaint,
+          );
+          distance += 10;
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

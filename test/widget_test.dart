@@ -9,6 +9,9 @@ void main() {
     await tester.pumpWidget(const DialoraApp());
 
     expect(find.text('Dialora'), findsOneWidget);
+    expect(find.text('Regional Dialect Map'), findsOneWidget);
+    expect(find.text('4 Regions'), findsOneWidget);
+    expect(find.text('Search Map'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Learn'), findsOneWidget);
