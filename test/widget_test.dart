@@ -72,5 +72,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Dialect & Region Quiz'), findsOneWidget);
     expect(find.text('Question 1 of 5'), findsOneWidget);
+
+    await tester.tap(find.text('Match Words'));
+    await tester.pumpAndSettle();
+    expect(find.text('Match Words & Meanings'), findsOneWidget);
+    expect(find.text('Regional Words'), findsOneWidget);
+    expect(find.text('English Meanings'), findsOneWidget);
   });
 }

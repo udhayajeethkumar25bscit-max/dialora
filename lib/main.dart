@@ -3756,7 +3756,7 @@ class _ActivitiesHubSection extends StatefulWidget {
 }
 
 class _ActivitiesHubSectionState extends State<_ActivitiesHubSection> {
-  int _selectedMode = 0; // 0 = Flashcards, 1 = Quiz
+  int _selectedMode = 0; // 0 = Flashcards, 1 = Quiz, 2 = Match Words
 
   @override
   Widget build(BuildContext context) {
@@ -3805,13 +3805,34 @@ class _ActivitiesHubSectionState extends State<_ActivitiesHubSection> {
                     : const Color(0xFF1F2A44),
               ),
             ),
+            ChoiceChip(
+              avatar: const Icon(Icons.compare_arrows_rounded, size: 16),
+              label: const Text('Match Words'),
+              selected: _selectedMode == 2,
+              onSelected: (_) => setState(() => _selectedMode = 2),
+              selectedColor: const Color(0xFF2B6B6A),
+              backgroundColor: Colors.white,
+              side: BorderSide(
+                color: _selectedMode == 2
+                    ? const Color(0xFF2B6B6A)
+                    : const Color(0xFFEAE2D6),
+              ),
+              labelStyle: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: _selectedMode == 2
+                    ? Colors.white
+                    : const Color(0xFF1F2A44),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 18),
         if (_selectedMode == 0)
           const _FlashcardsActivitySection()
+        else if (_selectedMode == 1)
+          const _DialectQuizSection()
         else
-          const _DialectQuizSection(),
+          const _WordMatchingSection(),
       ],
     );
   }
@@ -4184,6 +4205,391 @@ class _DialectQuizSectionState extends State<_DialectQuizSection> {
               ],
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MatchPair {
+  const _MatchPair({
+    required this.word,
+    required this.meaning,
+    required this.dialect,
+    required this.color,
+  });
+
+  final String word;
+  final String meaning;
+  final String dialect;
+  final Color color;
+}
+
+const List<_MatchPair> _matchPairs = [
+  _MatchPair(
+    word: 'Vaanga',
+    meaning: 'Welcome / Come in',
+    dialect: 'Kongu Tamil',
+    color: Color(0xFFC25E3B),
+  ),
+  _MatchPair(
+    word: 'Pranaam',
+    meaning: 'Respectful greeting',
+    dialect: 'Bhojpuri',
+    color: Color(0xFF2B6B6A),
+  ),
+  _MatchPair(
+    word: 'Boro',
+    meaning: 'Good / Well',
+    dialect: 'Konkani',
+    color: Color(0xFF4A5D9E),
+  ),
+  _MatchPair(
+    word: 'Braw',
+    meaning: 'Lovely / Fine',
+    dialect: 'Scots',
+    color: Color(0xFF7B4B6A),
+  ),
+  _MatchPair(
+    word: 'Sukriya',
+    meaning: 'Thank you',
+    dialect: 'Awadhi',
+    color: Color(0xFF3A7D6C),
+  ),
+];
+
+class _WordMatchingSection extends StatefulWidget {
+  const _WordMatchingSection();
+
+  @override
+  State<_WordMatchingSection> createState() => _WordMatchingSectionState();
+}
+
+class _WordMatchingSectionState extends State<_WordMatchingSection> {
+  // Fixed shuffled order so meanings never mirror words row-by-row.
+  static const List<int> _meaningOrder = [3, 0, 4, 1, 2];
+
+  int? _selectedWordIndex;
+  final Set<int> _matchedIndices = <int>{};
+  String _feedback =
+      'Tap a regional word on the left, then its English meaning on the right.';
+  bool _isErrorFeedback = false;
+
+  void _tapWord(int index) {
+    if (_matchedIndices.contains(index)) return;
+    setState(() {
+      _selectedWordIndex = index;
+      _feedback =
+          'Now tap the English meaning for "${_matchPairs[index].word}".';
+      _isErrorFeedback = false;
+    });
+  }
+
+  void _tapMeaning(int pairIndex) {
+    if (_matchedIndices.contains(pairIndex)) return;
+    if (_selectedWordIndex == null) {
+      setState(() {
+        _feedback = 'Select a regional word on the left first.';
+        _isErrorFeedback = false;
+      });
+      return;
+    }
+
+    if (_selectedWordIndex == pairIndex) {
+      setState(() {
+        _matchedIndices.add(pairIndex);
+        _selectedWordIndex = null;
+        _isErrorFeedback = false;
+        _feedback = _matchedIndices.length == _matchPairs.length
+            ? 'All pairs matched! Great job!'
+            : 'Matched "${_matchPairs[pairIndex].word}" correctly!';
+      });
+    } else {
+      final chosenWord = _matchPairs[_selectedWordIndex!].word;
+      setState(() {
+        _selectedWordIndex = null;
+        _isErrorFeedback = true;
+        _feedback = '"$chosenWord" does not match that meaning. Try again!';
+      });
+    }
+  }
+
+  void _resetGame() {
+    setState(() {
+      _selectedWordIndex = null;
+      _matchedIndices.clear();
+      _isErrorFeedback = false;
+      _feedback = 'Tap a regional word on the left, then its English meaning on the right.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = _matchedIndices.length / _matchPairs.length;
+    final allDone = _matchedIndices.length == _matchPairs.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Match Words & Meanings',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Pair each regional word with its correct English meaning.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: _resetGame,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Reset'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _isErrorFeedback
+                ? const Color(0xFFFCEEE9)
+                : allDone
+                ? const Color(0xFFE7F4F2)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: _isErrorFeedback
+                  ? const Color(0xFFC25E3B)
+                  : allDone
+                  ? const Color(0xFF2B6B6A)
+                  : const Color(0xFFEAE2D6),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _feedback,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _isErrorFeedback
+                            ? const Color(0xFFC25E3B)
+                            : const Color(0xFF1F2A44),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_matchedIndices.length} / ${_matchPairs.length}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2B6B6A),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: const Color(0xFFEAE2D6),
+                  color: const Color(0xFF2B6B6A),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Left column: Regional Words
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Regional Words',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF5A6478),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...List.generate(_matchPairs.length, (index) {
+                    final pair = _matchPairs[index];
+                    final isMatched = _matchedIndices.contains(index);
+                    final isSelected = _selectedWordIndex == index;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Material(
+                        color: isMatched
+                            ? const Color(0xFFE7F4F2)
+                            : isSelected
+                            ? const Color(0xFF1F2A44)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: isMatched ? null : () => _tapWord(index),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isMatched
+                                    ? const Color(0xFF2B6B6A)
+                                    : isSelected
+                                    ? const Color(0xFF1F2A44)
+                                    : const Color(0xFFEAE2D6),
+                                width: isSelected || isMatched ? 1.6 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        pair.word,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : const Color(0xFF1F2A44),
+                                        ),
+                                      ),
+                                      Text(
+                                        pair.dialect,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: isSelected
+                                              ? Colors.white70
+                                              : pair.color,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (isMatched)
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 18,
+                                    color: Color(0xFF2B6B6A),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Right column: Shuffled English Meanings
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'English Meanings',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF5A6478),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ..._meaningOrder.map((pairIndex) {
+                    final pair = _matchPairs[pairIndex];
+                    final isMatched = _matchedIndices.contains(pairIndex);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Material(
+                        color: isMatched
+                            ? const Color(0xFFE7F4F2)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: isMatched
+                              ? null
+                              : () => _tapMeaning(pairIndex),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 19,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isMatched
+                                    ? const Color(0xFF2B6B6A)
+                                    : const Color(0xFFEAE2D6),
+                                width: isMatched ? 1.6 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    pair.meaning,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF1F2A44),
+                                    ),
+                                  ),
+                                ),
+                                if (isMatched)
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 18,
+                                    color: Color(0xFF2B6B6A),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
