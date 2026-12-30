@@ -18,6 +18,13 @@ void main() {
     expect(find.text('Activities'), findsOneWidget);
     expect(find.text('My Record'), findsOneWidget);
 
+    expect(find.text('Explore by Region'), findsOneWidget);
+    expect(find.text('North'), findsOneWidget);
+    expect(find.text('South'), findsOneWidget);
+    expect(find.text('East'), findsOneWidget);
+    expect(find.text('West'), findsOneWidget);
+    expect(find.text('Northeast'), findsOneWidget);
+
     expect(find.byType(TextField), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Tamil Nadu');
     await tester.pumpAndSettle();

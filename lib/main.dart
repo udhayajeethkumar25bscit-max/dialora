@@ -130,6 +130,67 @@ const List<DialectInfo> _featuredDialects = [
   ),
 ];
 
+class _RegionCategory {
+  const _RegionCategory({
+    required this.name,
+    required this.subtitle,
+    required this.examples,
+    required this.icon,
+    required this.color,
+    required this.searchTerm,
+  });
+
+  final String name;
+  final String subtitle;
+  final String examples;
+  final IconData icon;
+  final Color color;
+  final String searchTerm;
+}
+
+const List<_RegionCategory> _regionCategories = [
+  _RegionCategory(
+    name: 'North',
+    subtitle: 'Mountain, valley & plains tongues',
+    examples: 'Bhojpuri • Awadhi • Punjabi',
+    icon: Icons.terrain_rounded,
+    color: Color(0xFF2B6B6A),
+    searchTerm: 'Bihar',
+  ),
+  _RegionCategory(
+    name: 'South',
+    subtitle: 'Dravidian heritage & melodic cadence',
+    examples: 'Kongu Tamil • Tulu • Malayalam',
+    icon: Icons.temple_hindu_rounded,
+    color: Color(0xFFC25E3B),
+    searchTerm: 'Tamil Nadu',
+  ),
+  _RegionCategory(
+    name: 'East',
+    subtitle: 'Folk poetry & riverine storytelling',
+    examples: 'Bengali • Odia • Maithili',
+    icon: Icons.auto_stories_rounded,
+    color: Color(0xFFB37B24),
+    searchTerm: 'Bhojpuri',
+  ),
+  _RegionCategory(
+    name: 'West',
+    subtitle: 'Coastal rhythms & desert idioms',
+    examples: 'Konkani • Gujarati • Marathi',
+    icon: Icons.waves_rounded,
+    color: Color(0xFF4A5D9E),
+    searchTerm: 'Goa',
+  ),
+  _RegionCategory(
+    name: 'Northeast',
+    subtitle: 'Vibrant hill communities & oral lore',
+    examples: 'Assamese • Khasi • Mizo',
+    icon: Icons.park_rounded,
+    color: Color(0xFF5E7A3C),
+    searchTerm: 'Northeast',
+  ),
+];
+
 class _TraditionItem {
   const _TraditionItem({
     required this.icon,
@@ -802,6 +863,57 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 32),
 
+        // Regional Dialect Category Cards
+        const Text(
+          'Explore by Region',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2A44),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Browse North, South, East, West, and Northeast dialect regions.',
+          style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+        ),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth;
+            final columns = maxWidth >= 720
+                ? 3
+                : maxWidth >= 460
+                ? 2
+                : 1;
+            const spacing = 12.0;
+            final cardWidth = (maxWidth - spacing * (columns - 1)) / columns;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: _regionCategories.map((category) {
+                return SizedBox(
+                  width: cardWidth,
+                  child: _RegionCategoryCard(
+                    category: category,
+                    onTap: () {
+                      _searchController.text = category.searchTerm;
+                      setState(() {
+                        _searchQuery = category.searchTerm;
+                        _searchFilter = 'All';
+                      });
+                      _scrollToDialects();
+                    },
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+
+        const SizedBox(height: 32),
+
         // Featured Dialects & Search
         Container(
           key: _dialectsKey,
@@ -1440,4 +1552,80 @@ class _DialectMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _RegionCategoryCard extends StatelessWidget {
+  const _RegionCategoryCard({required this.category, required this.onTap});
+
+  final _RegionCategory category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFEAE2D6)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: category.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(category.icon, color: category.color, size: 20),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: category.color,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                category.name,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1F2A44),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                category.subtitle,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF5A6478),
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                category.examples,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: category.color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
