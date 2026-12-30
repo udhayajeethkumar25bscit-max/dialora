@@ -1,8 +1,36 @@
 import 'package:dialora/main.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const ttsChannel = MethodChannel('flutter_tts');
+
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(ttsChannel, (MethodCall call) async {
+          switch (call.method) {
+            case 'isLanguageAvailable':
+            case 'speak':
+            case 'pause':
+            case 'stop':
+            case 'awaitSpeakCompletion':
+            case 'setVolume':
+            case 'setPitch':
+            case 'setLanguage':
+            case 'setSpeechRate':
+              return 1;
+            default:
+              return null;
+          }
+        });
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(ttsChannel, null);
+  });
+
   testWidgets('Dialora homepage renders core sections, nav bar, and search', (
     tester,
   ) async {
