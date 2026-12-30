@@ -39,6 +39,10 @@ void main() {
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Key Characteristics'), findsOneWidget);
     expect(find.text('Common Words'), findsOneWidget);
+    expect(find.text('Save Dialect'), findsOneWidget);
+    await tester.tap(find.text('Save Dialect'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 

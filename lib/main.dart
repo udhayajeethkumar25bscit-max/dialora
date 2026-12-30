@@ -325,6 +325,30 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
   String _searchQuery = '';
   String _searchFilter = 'All';
   String? _selectedMapRegion;
+  final Set<String> _savedDialects = <String>{};
+
+  void _toggleSaveDialect(DialectInfo dialect) {
+    final alreadySaved = _savedDialects.contains(dialect.name);
+    setState(() {
+      if (alreadySaved) {
+        _savedDialects.remove(dialect.name);
+      } else {
+        _savedDialects.add(dialect.name);
+      }
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            alreadySaved
+                ? 'Removed ${dialect.name} from saved dialects.'
+                : 'Saved ${dialect.name} to your favorites!',
+          ),
+        ),
+      );
+  }
 
   static const List<String> _searchFilters = [
     'All',
@@ -534,6 +558,8 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
               padding: const EdgeInsets.only(bottom: 12),
               child: _DialectCard(
                 dialect: dialect,
+                isSaved: _savedDialects.contains(dialect.name),
+                onToggleSave: () => _toggleSaveDialect(dialect),
                 onTap: () => _showDialectDetails(dialect),
               ),
             ),
@@ -556,7 +582,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
   void _showDialectDetails(DialectInfo dialect) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => DialectDetailPage(dialect: dialect),
+        builder: (_) => DialectDetailPage(
+          dialect: dialect,
+          isSaved: _savedDialects.contains(dialect.name),
+          onToggleSave: () => _toggleSaveDialect(dialect),
+        ),
       ),
     );
   }
@@ -644,9 +674,15 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           child: _ActivitiesHubSection(),
         );
       case 4:
-        return const Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 28),
-          child: _MyRecordSection(),
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 28),
+          child: _MyRecordSection(
+            savedDialects: _featuredDialects
+                .where((d) => _savedDialects.contains(d.name))
+                .toList(),
+            onOpenDialect: _showDialectDetails,
+            onRemoveSaved: _toggleSaveDialect,
+          ),
         );
       default:
         return _buildHomeContent();
@@ -795,6 +831,8 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
                     width: cardWidth,
                     child: _DialectArchiveCard(
                       dialect: dialect,
+                      isSaved: _savedDialects.contains(dialect.name),
+                      onToggleSave: () => _toggleSaveDialect(dialect),
                       onTap: () => _showDialectDetails(dialect),
                     ),
                   );
@@ -1256,9 +1294,16 @@ class _HighlightTile extends StatelessWidget {
 }
 
 class _DialectCard extends StatelessWidget {
-  const _DialectCard({required this.dialect, required this.onTap});
+  const _DialectCard({
+    required this.dialect,
+    required this.isSaved,
+    required this.onToggleSave,
+    required this.onTap,
+  });
 
   final DialectInfo dialect;
+  final bool isSaved;
+  final VoidCallback onToggleSave;
   final VoidCallback onTap;
 
   @override
@@ -1301,6 +1346,20 @@ class _DialectCard extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF1F2A44),
                             ),
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: isSaved ? 'Remove favorite' : 'Save dialect',
+                          onPressed: onToggleSave,
+                          icon: Icon(
+                            isSaved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            size: 20,
+                            color: isSaved
+                                ? dialect.accent
+                                : const Color(0xFF8A92A3),
                           ),
                         ),
                         const Icon(
@@ -1745,9 +1804,16 @@ class _RegionCategoryCard extends StatelessWidget {
 }
 
 class _DialectArchiveCard extends StatelessWidget {
-  const _DialectArchiveCard({required this.dialect, required this.onTap});
+  const _DialectArchiveCard({
+    required this.dialect,
+    required this.isSaved,
+    required this.onToggleSave,
+    required this.onTap,
+  });
 
   final DialectInfo dialect;
+  final bool isSaved;
+  final VoidCallback onToggleSave;
   final VoidCallback onTap;
 
   @override
@@ -1797,6 +1863,18 @@ class _DialectArchiveCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: dialect.accent,
                       ),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: isSaved ? 'Remove favorite' : 'Save dialect',
+                    onPressed: onToggleSave,
+                    icon: Icon(
+                      isSaved
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      size: 19,
+                      color: isSaved ? dialect.accent : const Color(0xFF8A92A3),
                     ),
                   ),
                 ],
@@ -2193,9 +2271,16 @@ class _IndiaMapPainter extends CustomPainter {
 }
 
 class DialectDetailPage extends StatefulWidget {
-  const DialectDetailPage({super.key, required this.dialect});
+  const DialectDetailPage({
+    super.key,
+    required this.dialect,
+    this.isSaved = false,
+    this.onToggleSave,
+  });
 
   final DialectInfo dialect;
+  final bool isSaved;
+  final VoidCallback? onToggleSave;
 
   @override
   State<DialectDetailPage> createState() => _DialectDetailPageState();
@@ -2204,6 +2289,12 @@ class DialectDetailPage extends StatefulWidget {
 class _DialectDetailPageState extends State<DialectDetailPage> {
   bool _isPlaying = false;
   bool _isSlowMode = false;
+  late bool _isSaved = widget.isSaved;
+
+  void _handleToggleSave() {
+    setState(() => _isSaved = !_isSaved);
+    widget.onToggleSave?.call();
+  }
 
   List<String> _characteristicsFor(DialectInfo dialect) {
     return [
@@ -2241,6 +2332,27 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
           dialect.name,
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: TextButton.icon(
+              onPressed: _handleToggleSave,
+              icon: Icon(
+                _isSaved
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: _isSaved ? dialect.accent : const Color(0xFF1F2A44),
+              ),
+              label: Text(
+                _isSaved ? 'Saved' : 'Save Dialect',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: _isSaved ? dialect.accent : const Color(0xFF1F2A44),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Center(
@@ -4657,7 +4769,15 @@ const List<_LearningTopic> _learningTopics = [
 ];
 
 class _MyRecordSection extends StatefulWidget {
-  const _MyRecordSection();
+  const _MyRecordSection({
+    required this.savedDialects,
+    required this.onOpenDialect,
+    required this.onRemoveSaved,
+  });
+
+  final List<DialectInfo> savedDialects;
+  final ValueChanged<DialectInfo> onOpenDialect;
+  final ValueChanged<DialectInfo> onRemoveSaved;
 
   @override
   State<_MyRecordSection> createState() => _MyRecordSectionState();
@@ -4785,6 +4905,87 @@ class _MyRecordSectionState extends State<_MyRecordSection> {
           ),
         ),
         const SizedBox(height: 20),
+
+        // Saved Dialects section
+        Row(
+          children: [
+            const Text(
+              'Saved Dialects',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1F2A44),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFC25E3B).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                '${widget.savedDialects.length}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFC25E3B),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (widget.savedDialects.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: const Text(
+              'No saved dialects yet. Tap Save Dialect on any dialect page or card to bookmark it here.',
+              style: TextStyle(fontSize: 13, color: Color(0xFF5A6478)),
+            ),
+          )
+        else
+          ...widget.savedDialects.map(
+            (dialect) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFEAE2D6)),
+              ),
+              child: ListTile(
+                onTap: () => widget.onOpenDialect(dialect),
+                leading: CircleAvatar(
+                  backgroundColor: dialect.accent.withValues(alpha: 0.14),
+                  child: Icon(Icons.bookmark_rounded, color: dialect.accent),
+                ),
+                title: Text(
+                  dialect.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+                subtitle: Text(
+                  '${dialect.region} • ${dialect.family}',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                trailing: IconButton(
+                  tooltip: 'Remove favorite',
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  onPressed: () => widget.onRemoveSaved(dialect),
+                ),
+              ),
+            ),
+          ),
+
+        const SizedBox(height: 22),
 
         const Text(
           'Topic Completion',
