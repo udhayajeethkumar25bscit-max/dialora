@@ -36,6 +36,7 @@ void main() {
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Dialect Archive'), findsOneWidget);
+    expect(find.text('India Regional Dialect Map'), findsOneWidget);
     expect(find.text('Dravidian'), findsWidgets);
     expect(find.text('Indo-Aryan'), findsWidgets);
 

@@ -324,6 +324,7 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
   int _selectedTabIndex = 0;
   String _searchQuery = '';
   String _searchFilter = 'All';
+  String? _selectedMapRegion;
 
   static const List<String> _searchFilters = [
     'All',
@@ -367,6 +368,22 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
     setState(() {
       _searchQuery = '';
       _searchFilter = 'All';
+      _selectedMapRegion = null;
+    });
+  }
+
+  void _selectMapRegion(String? regionName) {
+    setState(() {
+      if (_selectedMapRegion == regionName || regionName == null) {
+        _selectedMapRegion = null;
+        _searchQuery = '';
+        _searchController.clear();
+      } else {
+        _selectedMapRegion = regionName;
+        _searchQuery = regionName;
+        _searchFilter = 'All';
+        _searchController.text = regionName;
+      }
     });
   }
 
@@ -824,6 +841,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           ],
         ),
         const SizedBox(height: 16),
+        _IndiaRegionalMap(
+          selectedRegion: _selectedMapRegion,
+          onSelectRegion: _selectMapRegion,
+        ),
+        const SizedBox(height: 18),
         TextField(
           controller: _searchController,
           onChanged: (value) => setState(() => _searchQuery = value),
@@ -1971,5 +1993,332 @@ class _ArchiveMetaRow extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _IndiaRegionHotspot {
+  const _IndiaRegionHotspot({
+    required this.label,
+    required this.regionKey,
+    required this.statesHint,
+    required this.color,
+    required this.alignment,
+  });
+
+  final String label;
+  final String regionKey;
+  final String statesHint;
+  final Color color;
+  final Alignment alignment;
+}
+
+const List<_IndiaRegionHotspot> _indiaHotspots = [
+  _IndiaRegionHotspot(
+    label: 'North',
+    regionKey: 'North',
+    statesHint: 'UP & Bihar',
+    color: Color(0xFF2B6B6A),
+    alignment: Alignment(-0.08, -0.42),
+  ),
+  _IndiaRegionHotspot(
+    label: 'West',
+    regionKey: 'West',
+    statesHint: 'Goa & Maharashtra',
+    color: Color(0xFF4A5D9E),
+    alignment: Alignment(-0.56, 0.14),
+  ),
+  _IndiaRegionHotspot(
+    label: 'East',
+    regionKey: 'East',
+    statesHint: 'West Bengal',
+    color: Color(0xFFB37B24),
+    alignment: Alignment(0.28, -0.02),
+  ),
+  _IndiaRegionHotspot(
+    label: 'Northeast',
+    regionKey: 'Northeast',
+    statesHint: 'Assam',
+    color: Color(0xFF5E7A3C),
+    alignment: Alignment(0.76, -0.34),
+  ),
+  _IndiaRegionHotspot(
+    label: 'South',
+    regionKey: 'South',
+    statesHint: 'Tamil Nadu',
+    color: Color(0xFFC25E3B),
+    alignment: Alignment(-0.14, 0.68),
+  ),
+];
+
+class _IndiaRegionalMap extends StatelessWidget {
+  const _IndiaRegionalMap({
+    required this.selectedRegion,
+    required this.onSelectRegion,
+  });
+
+  final String? selectedRegion;
+  final ValueChanged<String?> onSelectRegion;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFEAE2D6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.map_rounded, size: 18, color: Color(0xFFC25E3B)),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'India Regional Dialect Map',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+              ),
+              if (selectedRegion != null)
+                TextButton(
+                  onPressed: () => onSelectRegion(null),
+                  child: const Text('Show All'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            selectedRegion == null
+                ? 'Tap a state or region on the map to filter the Dialect Archive below.'
+                : 'Showing dialects for the $selectedRegion region.',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF5A6478)),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 270,
+            width: double.infinity,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _IndiaMapPainter(selectedRegion: selectedRegion),
+                    ),
+                  ),
+                  ..._indiaHotspots.map((hotspot) {
+                    final isSelected = selectedRegion == hotspot.regionKey;
+                    return Align(
+                      alignment: hotspot.alignment,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => onSelectRegion(hotspot.regionKey),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? hotspot.color
+                                  : Colors.white.withValues(alpha: 0.94),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: hotspot.color,
+                                width: isSelected ? 2 : 1.4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.14),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  hotspot.label,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : const Color(0xFF1F2A44),
+                                  ),
+                                ),
+                                Text(
+                                  hotspot.statesHint,
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w500,
+                                    color: isSelected
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : const Color(0xFF5A6478),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _indiaHotspots.map((hotspot) {
+              final isSelected = selectedRegion == hotspot.regionKey;
+              return ChoiceChip(
+                label: Text('${hotspot.label} (${hotspot.statesHint})'),
+                selected: isSelected,
+                onSelected: (_) => onSelectRegion(hotspot.regionKey),
+                selectedColor: hotspot.color,
+                backgroundColor: const Color(0xFFFAF6F0),
+                side: BorderSide(
+                  color: isSelected ? hotspot.color : const Color(0xFFEAE2D6),
+                ),
+                labelStyle: TextStyle(
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? Colors.white : const Color(0xFF1F2A44),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IndiaMapPainter extends CustomPainter {
+  const _IndiaMapPainter({required this.selectedRegion});
+
+  final String? selectedRegion;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Soft coastal background
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFEEF4F8), Color(0xFFE2EEF5)],
+        ).createShader(Rect.fromLTWH(0, 0, w, h)),
+    );
+
+    // Subtle sea grid lines
+    final gridPaint = Paint()
+      ..color = const Color(0xFF1F2A44).withValues(alpha: 0.05)
+      ..strokeWidth = 1;
+    for (double x = w * 0.2; x < w; x += w * 0.2) {
+      canvas.drawLine(Offset(x, 0), Offset(x, h), gridPaint);
+    }
+    for (double y = h * 0.2; y < h; y += h * 0.2) {
+      canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
+    }
+
+    void drawZone(Path path, Color color, String key) {
+      final isSelected = selectedRegion == key;
+      final dimmed = selectedRegion != null && !isSelected;
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withValues(
+            alpha: isSelected
+                ? 0.92
+                : dimmed
+                ? 0.28
+                : 0.68,
+          ),
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.85)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = isSelected ? 2.4 : 1.4,
+      );
+    }
+
+    // North (J&K, Punjab, Rajasthan-north, UP, Bihar)
+    final northPath = Path()
+      ..moveTo(w * 0.36, h * 0.06)
+      ..lineTo(w * 0.49, h * 0.08)
+      ..lineTo(w * 0.50, h * 0.20)
+      ..lineTo(w * 0.60, h * 0.28)
+      ..lineTo(w * 0.59, h * 0.42)
+      ..lineTo(w * 0.34, h * 0.42)
+      ..lineTo(w * 0.28, h * 0.24)
+      ..close();
+    drawZone(northPath, const Color(0xFF2B6B6A), 'North');
+
+    // West (Gujarat, Maharashtra, Goa)
+    final westPath = Path()
+      ..moveTo(w * 0.20, h * 0.40)
+      ..lineTo(w * 0.38, h * 0.42)
+      ..lineTo(w * 0.44, h * 0.58)
+      ..lineTo(w * 0.36, h * 0.72)
+      ..lineTo(w * 0.26, h * 0.62)
+      ..lineTo(w * 0.16, h * 0.50)
+      ..close();
+    drawZone(westPath, const Color(0xFF4A5D9E), 'West');
+
+    // East (West Bengal, Odisha, Jharkhand)
+    final eastPath = Path()
+      ..moveTo(w * 0.56, h * 0.38)
+      ..lineTo(w * 0.72, h * 0.38)
+      ..lineTo(w * 0.70, h * 0.58)
+      ..lineTo(w * 0.54, h * 0.62)
+      ..lineTo(w * 0.48, h * 0.48)
+      ..close();
+    drawZone(eastPath, const Color(0xFFB37B24), 'East');
+
+    // Northeast (Assam & Seven Sisters)
+    final nePath = Path()
+      ..moveTo(w * 0.72, h * 0.34)
+      ..lineTo(w * 0.88, h * 0.24)
+      ..lineTo(w * 0.94, h * 0.34)
+      ..lineTo(w * 0.84, h * 0.46)
+      ..lineTo(w * 0.74, h * 0.42)
+      ..close();
+    drawZone(nePath, const Color(0xFF5E7A3C), 'Northeast');
+
+    // South (Karnataka, Kerala, Tamil Nadu, AP, Telangana)
+    final southPath = Path()
+      ..moveTo(w * 0.34, h * 0.64)
+      ..lineTo(w * 0.56, h * 0.62)
+      ..lineTo(w * 0.50, h * 0.84)
+      ..lineTo(w * 0.42, h * 0.94)
+      ..lineTo(w * 0.34, h * 0.84)
+      ..close();
+    drawZone(southPath, const Color(0xFFC25E3B), 'South');
+  }
+
+  @override
+  bool shouldRepaint(covariant _IndiaMapPainter oldDelegate) {
+    return oldDelegate.selectedRegion != selectedRegion;
   }
 }
