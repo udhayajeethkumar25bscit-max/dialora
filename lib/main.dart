@@ -1116,6 +1116,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 28),
 
+        // Language Features Visual Guide (Tone, Pronunciation, Vocabulary)
+        const _LanguageFeaturesGuideSection(),
+
+        const SizedBox(height: 28),
+
         // Traditions section
         const Text(
           'Culture Through Language',
@@ -6494,5 +6499,290 @@ class _RegionalStoriesSectionState extends State<_RegionalStoriesSection> {
         }),
       ],
     );
+  }
+}
+
+class _LanguageFeatureItem {
+  const _LanguageFeatureItem({
+    required this.title,
+    required this.subtitle,
+    required this.example,
+    required this.icon,
+    required this.color,
+    required this.visualType,
+  });
+
+  final String title;
+  final String subtitle;
+  final String example;
+  final IconData icon;
+  final Color color;
+  final String visualType; // 'tone', 'pronunciation', 'vocabulary'
+}
+
+const List<_LanguageFeatureItem> _languageFeatures = [
+  _LanguageFeatureItem(
+    title: 'Tone & Intonation',
+    subtitle: 'How pitch rises and falls at the end of a phrase to signal warmth, politeness, or a question.',
+    example: '“Vaanga?” (gentle rising tone)',
+    icon: Icons.graphic_eq_rounded,
+    color: Color(0xFFC25E3B),
+    visualType: 'tone',
+  ),
+  _LanguageFeatureItem(
+    title: 'Pronunciation',
+    subtitle: 'Distinct vowel lengths and soft regional consonants that give every dialect its recognizable sound.',
+    example: 'nal-laa  •  i-ruk-keen-ga-laa',
+    icon: Icons.record_voice_over_rounded,
+    color: Color(0xFF2B6B6A),
+    visualType: 'pronunciation',
+  ),
+  _LanguageFeatureItem(
+    title: 'Vocabulary & Idioms',
+    subtitle: 'Unique local words shaped by farming, coastal life, kitchens, and centuries of oral storytelling.',
+    example: '“Boro” (Good)  •  “Braw” (Lovely)',
+    icon: Icons.menu_book_rounded,
+    color: Color(0xFF4A5D9E),
+    visualType: 'vocabulary',
+  ),
+];
+
+class _LanguageFeaturesGuideSection extends StatelessWidget {
+  const _LanguageFeaturesGuideSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3ECE2),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE5DACB)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(
+                Icons.psychology_rounded,
+                color: Color(0xFF1F2A44),
+                size: 22,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Understanding Dialect Features',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Simple visual guides to tone, pronunciation, and vocabulary across regional speech.',
+            style: TextStyle(fontSize: 13.5, color: Color(0xFF5A6478)),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isThreeCol = constraints.maxWidth >= 680;
+              const spacing = 12.0;
+              final cardWidth = isThreeCol
+                  ? (constraints.maxWidth - spacing * 2) / 3
+                  : constraints.maxWidth;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: _languageFeatures.map((feature) {
+                  return SizedBox(
+                    width: cardWidth,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFEAE2D6)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(9),
+                                decoration: BoxDecoration(
+                                  color: feature.color.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  feature.icon,
+                                  color: feature.color,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  feature.title,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF1F2A44),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            height: 54,
+                            width: double.infinity,
+                            child: CustomPaint(
+                              painter: _FeatureIllustrationPainter(
+                                type: feature.visualType,
+                                color: feature.color,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            feature.subtitle,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              height: 1.45,
+                              color: Color(0xFF4F586B),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: feature.color.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              feature.example,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: feature.color,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeatureIllustrationPainter extends CustomPainter {
+  const _FeatureIllustrationPainter({required this.type, required this.color});
+
+  final String type;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final bgRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, w, h),
+      const Radius.circular(12),
+    );
+    canvas.drawRRect(bgRect, Paint()..color = color.withValues(alpha: 0.06));
+
+    if (type == 'tone') {
+      final path = Path()
+        ..moveTo(w * 0.08, h * 0.65)
+        ..cubicTo(w * 0.25, h * 0.20, w * 0.42, h * 0.85, w * 0.62, h * 0.42)
+        ..quadraticBezierTo(w * 0.78, h * 0.16, w * 0.92, h * 0.28);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      );
+      for (final point in [
+        Offset(w * 0.08, h * 0.65),
+        Offset(w * 0.62, h * 0.42),
+        Offset(w * 0.92, h * 0.28),
+      ]) {
+        canvas.drawCircle(point, 4.5, Paint()..color = color);
+      }
+    } else if (type == 'pronunciation') {
+      const heights = [0.28, 0.56, 0.38, 0.78, 0.52, 0.66, 0.34, 0.72, 0.44];
+      final step = (w * 0.82) / (heights.length - 1);
+      final paint = Paint()
+        ..color = color
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < heights.length; i++) {
+        final x = w * 0.09 + i * step;
+        final barH = h * heights[i] * 0.72;
+        canvas.drawLine(
+          Offset(x, h / 2 - barH / 2),
+          Offset(x, h / 2 + barH / 2),
+          paint,
+        );
+      }
+    } else {
+      // Vocabulary: stacked mini word cards / tiles
+      final tilePaint = Paint()..color = color.withValues(alpha: 0.18);
+      final strokePaint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6;
+      final rects = [
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.08, h * 0.22, w * 0.34, h * 0.56),
+          const Radius.circular(8),
+        ),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * 0.58, h * 0.22, w * 0.34, h * 0.56),
+          const Radius.circular(8),
+        ),
+      ];
+      for (final r in rects) {
+        canvas.drawRRect(r, tilePaint);
+        canvas.drawRRect(r, strokePaint);
+      }
+      canvas.drawLine(
+        Offset(w * 0.44, h * 0.5),
+        Offset(w * 0.56, h * 0.5),
+        Paint()
+          ..color = color
+          ..strokeWidth = 2.2
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawCircle(Offset(w * 0.25, h * 0.5), 4, Paint()..color = color);
+      canvas.drawCircle(Offset(w * 0.75, h * 0.5), 4, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FeatureIllustrationPainter oldDelegate) {
+    return oldDelegate.type != type || oldDelegate.color != color;
   }
 }

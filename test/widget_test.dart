@@ -61,6 +61,10 @@ void main() {
     expect(find.text('Symbols'), findsOneWidget);
     expect(find.text('Regional Stories & Folklore'), findsOneWidget);
     expect(find.text('The Banyan Tree’s Shade'), findsOneWidget);
+    expect(find.text('Understanding Dialect Features'), findsOneWidget);
+    expect(find.text('Tone & Intonation'), findsOneWidget);
+    expect(find.text('Pronunciation'), findsOneWidget);
+    expect(find.text('Vocabulary & Idioms'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
