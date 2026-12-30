@@ -54,6 +54,8 @@ void main() {
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('Back to Home'), findsOneWidget);
+    expect(find.text('Listen & Learn'), findsOneWidget);
+    expect(find.text('Listening Progress'), findsOneWidget);
+    expect(find.text('Play'), findsWidgets);
   });
 }

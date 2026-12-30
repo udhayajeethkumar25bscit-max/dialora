@@ -631,10 +631,12 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           child: _buildArchivePage(),
         );
       case 2:
-        return _buildSectionPlaceholder(
-          icon: Icons.menu_book_rounded,
-          title: 'Learn',
-          description: 'Guided phrase lessons, pronunciation notes, and cultural context tailored to each dialect.',
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 28),
+          child: _ListenAndLearnSection(
+            dialects: _featuredDialects,
+            onOpenDialect: _showDialectDetails,
+          ),
         );
       case 3:
         return _buildSectionPlaceholder(
@@ -2764,6 +2766,357 @@ class _DetailBadge extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+    );
+  }
+}
+
+class _ListenSample {
+  const _ListenSample({
+    required this.id,
+    required this.dialect,
+    required this.phrase,
+    required this.meaning,
+    required this.phonetic,
+  });
+
+  final String id;
+  final DialectInfo dialect;
+  final String phrase;
+  final String meaning;
+  final String phonetic;
+}
+
+class _ListenAndLearnSection extends StatefulWidget {
+  const _ListenAndLearnSection({
+    required this.dialects,
+    required this.onOpenDialect,
+  });
+
+  final List<DialectInfo> dialects;
+  final ValueChanged<DialectInfo> onOpenDialect;
+
+  @override
+  State<_ListenAndLearnSection> createState() => _ListenAndLearnSectionState();
+}
+
+class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
+  String _selectedDialectName = 'All';
+  String? _playingId;
+  bool _slowMode = false;
+  final Set<String> _listenedIds = <String>{};
+
+  late final List<_ListenSample> _samples = widget.dialects
+      .map(
+        (d) => _ListenSample(
+          id: d.name,
+          dialect: d,
+          phrase: d.greeting,
+          meaning: d.meaning,
+          phonetic: d.greeting.toLowerCase().replaceAll('?', ''),
+        ),
+      )
+      .toList();
+
+  List<_ListenSample> get _visibleSamples {
+    if (_selectedDialectName == 'All') return _samples;
+    return _samples
+        .where((sample) => sample.dialect.name == _selectedDialectName)
+        .toList();
+  }
+
+  void _togglePlay(_ListenSample sample) {
+    final willPlay = _playingId != sample.id;
+    setState(() {
+      _playingId = willPlay ? sample.id : null;
+      if (willPlay) {
+        _listenedIds.add(sample.id);
+      }
+    });
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            willPlay
+                ? 'Playing ${sample.dialect.name} (${_slowMode ? '0.75x slow' : '1x normal'}): "${sample.phrase}"'
+                : 'Stopped ${sample.dialect.name} pronunciation.',
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = _samples.isEmpty
+        ? 0.0
+        : _listenedIds.length / _samples.length;
+    final visible = _visibleSamples;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header + Speed toggle
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Listen & Learn',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Tap Play on any sample to hear regional dialect pronunciations and practice along.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            ChoiceChip(
+              label: Text(_slowMode ? '0.75x Slow' : '1x Normal'),
+              selected: _slowMode,
+              onSelected: (value) => setState(() => _slowMode = value),
+              selectedColor: const Color(0xFF1F2A44),
+              labelStyle: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _slowMode ? Colors.white : const Color(0xFF1F2A44),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 16),
+
+        // Progress Card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1F2A44),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.headphones_rounded,
+                    color: Color(0xFFF3C6A8),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Listening Progress',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${_listenedIds.length} / ${_samples.length} played',
+                    style: const TextStyle(
+                      color: Color(0xFFF3C6A8),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 7,
+                  backgroundColor: Colors.white.withValues(alpha: 0.16),
+                  color: const Color(0xFFC25E3B),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Dialect Filter Chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: ['All', ...widget.dialects.map((d) => d.name)].map((
+              name,
+            ) {
+              final selected = _selectedDialectName == name;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(name),
+                  selected: selected,
+                  onSelected: (_) =>
+                      setState(() => _selectedDialectName = name),
+                  selectedColor: const Color(0xFFC25E3B),
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: selected
+                        ? const Color(0xFFC25E3B)
+                        : const Color(0xFFEAE2D6),
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? Colors.white : const Color(0xFF1F2A44),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // Sample Pronunciation Cards
+        ...visible.map((sample) {
+          final isPlaying = _playingId == sample.id;
+          final listened = _listenedIds.contains(sample.id);
+          final color = sample.dialect.accent;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isPlaying ? color : const Color(0xFFEAE2D6),
+                width: isPlaying ? 1.6 : 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        sample.dialect.name,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        sample.dialect.region,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7385),
+                        ),
+                      ),
+                    ),
+                    if (listened)
+                      Icon(Icons.check_circle_rounded, size: 16, color: color),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '"${sample.phrase}"',
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  sample.meaning,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: Color(0xFF5A6478),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Pronounced: /${sample.phonetic}/',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: Color(0xFF7B8396),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => _togglePlay(sample),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: color,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                      ),
+                      icon: Icon(
+                        isPlaying
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 20,
+                      ),
+                      label: Text(isPlaying ? 'Stop' : 'Play'),
+                    ),
+                    const SizedBox(width: 12),
+                    Row(
+                      children: List.generate(7, (i) {
+                        const bars = [8.0, 16.0, 12.0, 20.0, 14.0, 18.0, 9.0];
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          margin: const EdgeInsets.only(right: 3),
+                          width: 3.5,
+                          height: isPlaying ? bars[i] : 6,
+                          decoration: BoxDecoration(
+                            color: isPlaying ? color : const Color(0xFFDAD3C6),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        );
+                      }),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => widget.onOpenDialect(sample.dialect),
+                      child: const Text('Details'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
     );
   }
 }
