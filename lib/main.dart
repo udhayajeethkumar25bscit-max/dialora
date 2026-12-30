@@ -639,10 +639,9 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           ),
         );
       case 3:
-        return _buildSectionPlaceholder(
-          icon: Icons.extension_rounded,
-          title: 'Activities',
-          description: 'Interactive quizzes, phrase matching, and listening challenges coming soon.',
+        return const Padding(
+          padding: EdgeInsets.only(top: 8, bottom: 28),
+          child: _FlashcardsActivitySection(),
         );
       case 4:
         return _buildSectionPlaceholder(
@@ -3428,6 +3427,323 @@ class _RegionalPhraseComparisonSectionState
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FlashcardsActivitySection extends StatefulWidget {
+  const _FlashcardsActivitySection();
+
+  @override
+  State<_FlashcardsActivitySection> createState() =>
+      _FlashcardsActivitySectionState();
+}
+
+class _FlashcardsActivitySectionState
+    extends State<_FlashcardsActivitySection> {
+  int _currentIndex = 0;
+  bool _showMeaning = false;
+  final Set<int> _learnedIndices = <int>{};
+
+  void _flipCard() {
+    setState(() => _showMeaning = !_showMeaning);
+  }
+
+  void _goToCard(int index) {
+    setState(() {
+      _currentIndex = index.clamp(0, _commonWords.length - 1);
+      _showMeaning = false;
+    });
+  }
+
+  void _toggleLearned() {
+    setState(() {
+      if (_learnedIndices.contains(_currentIndex)) {
+        _learnedIndices.remove(_currentIndex);
+      } else {
+        _learnedIndices.add(_currentIndex);
+      }
+    });
+  }
+
+  void _resetDeck() {
+    setState(() {
+      _currentIndex = 0;
+      _showMeaning = false;
+      _learnedIndices.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final card = _commonWords[_currentIndex];
+    final isLearned = _learnedIndices.contains(_currentIndex);
+    final progress = _learnedIndices.length / _commonWords.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Interactive Flashcards',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Tap a flashcard to reveal the English meaning of each regional word.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: _resetDeck,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Reset'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Mastered progress bar
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFEAE2D6)),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'Deck Progress',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${_learnedIndices.length} / ${_commonWords.length} learned',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFC25E3B),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 7,
+                  backgroundColor: const Color(0xFFEAE2D6),
+                  color: const Color(0xFFC25E3B),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Flip Card
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: GestureDetector(
+              onTap: _flipCard,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                transitionBuilder: (child, animation) =>
+                    FadeTransition(opacity: animation, child: child),
+                child: Container(
+                  key: ValueKey('card_${_currentIndex}_$_showMeaning'),
+                  width: double.infinity,
+                  height: 250,
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    gradient: _showMeaning
+                        ? LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [card.color, const Color(0xFF1F2A44)],
+                          )
+                        : null,
+                    color: _showMeaning ? null : Colors.white,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: _showMeaning
+                          ? Colors.transparent
+                          : card.color.withValues(alpha: 0.45),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF1F2A44).withValues(alpha: 0.08),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _showMeaning
+                              ? Colors.white.withValues(alpha: 0.18)
+                              : card.color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          _showMeaning ? 'ENGLISH MEANING' : card.dialect,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: _showMeaning ? Colors.white : card.color,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(
+                        _showMeaning ? card.meaning : card.word,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: _showMeaning ? 26 : 34,
+                          fontWeight: FontWeight.w800,
+                          color: _showMeaning
+                              ? Colors.white
+                              : const Color(0xFF1F2A44),
+                        ),
+                      ),
+                      if (_showMeaning) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          '${card.word} • ${card.dialect}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.touch_app_rounded,
+                            size: 16,
+                            color: _showMeaning
+                                ? Colors.white70
+                                : const Color(0xFF6B7385),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _showMeaning
+                                ? 'Tap to flip back'
+                                : 'Tap to reveal meaning',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: _showMeaning
+                                  ? Colors.white70
+                                  : const Color(0xFF6B7385),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Controls
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Row(
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _currentIndex > 0
+                      ? () => _goToCard(_currentIndex - 1)
+                      : null,
+                  icon: const Icon(Icons.chevron_left_rounded),
+                  label: const Text('Previous'),
+                ),
+                const Spacer(),
+                Text(
+                  '${_currentIndex + 1} / ${_commonWords.length}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF5A6478),
+                  ),
+                ),
+                const Spacer(),
+                FilledButton.icon(
+                  onPressed: _currentIndex < _commonWords.length - 1
+                      ? () => _goToCard(_currentIndex + 1)
+                      : null,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF1F2A44),
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.chevron_right_rounded),
+                  label: const Text('Next'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: TextButton.icon(
+            onPressed: _toggleLearned,
+            icon: Icon(
+              isLearned
+                  ? Icons.check_circle_rounded
+                  : Icons.check_circle_outline_rounded,
+              color: isLearned
+                  ? const Color(0xFF2B6B6A)
+                  : const Color(0xFF5A6478),
+            ),
+            label: Text(
+              isLearned ? 'Marked as Learned' : 'Mark as Learned',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: isLearned
+                    ? const Color(0xFF2B6B6A)
+                    : const Color(0xFF5A6478),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

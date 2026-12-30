@@ -59,5 +59,13 @@ void main() {
     expect(find.text('Listen & Learn'), findsOneWidget);
     expect(find.text('Listening Progress'), findsOneWidget);
     expect(find.text('Play'), findsWidgets);
+
+    await tester.tap(find.text('Activities'));
+    await tester.pumpAndSettle();
+    expect(find.text('Interactive Flashcards'), findsOneWidget);
+    expect(find.text('Tap to reveal meaning'), findsOneWidget);
+    await tester.tap(find.text('Tap to reveal meaning'));
+    await tester.pumpAndSettle();
+    expect(find.text('ENGLISH MEANING'), findsOneWidget);
   });
 }
