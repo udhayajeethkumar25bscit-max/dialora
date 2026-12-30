@@ -644,10 +644,9 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           child: _ActivitiesHubSection(),
         );
       case 4:
-        return _buildSectionPlaceholder(
-          icon: Icons.bar_chart_rounded,
-          title: 'My Record',
-          description: 'Track your learning streak, saved phrases, and completed cultural activities here.',
+        return const Padding(
+          padding: EdgeInsets.only(top: 8, bottom: 28),
+          child: _MyRecordSection(),
         );
       default:
         return _buildHomeContent();
@@ -4591,6 +4590,328 @@ class _WordMatchingSectionState extends State<_WordMatchingSection> {
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _LearningTopic {
+  const _LearningTopic({
+    required this.title,
+    required this.subtitle,
+    required this.totalLessons,
+    required this.initialCompleted,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String subtitle;
+  final int totalLessons;
+  final int initialCompleted;
+  final IconData icon;
+  final Color color;
+}
+
+const List<_LearningTopic> _learningTopics = [
+  _LearningTopic(
+    title: 'Greetings & Hospitality',
+    subtitle: 'Everyday welcomes across North, South, East & West',
+    totalLessons: 4,
+    initialCompleted: 4,
+    icon: Icons.waving_hand_rounded,
+    color: Color(0xFFC25E3B),
+  ),
+  _LearningTopic(
+    title: 'Regional Dialect Archive',
+    subtitle: 'Read language family notes and cultural summaries',
+    totalLessons: 8,
+    initialCompleted: 5,
+    icon: Icons.menu_book_rounded,
+    color: Color(0xFF2B6B6A),
+  ),
+  _LearningTopic(
+    title: 'Listen & Learn Audio',
+    subtitle: 'Practice pronunciation with sample dialect clips',
+    totalLessons: 8,
+    initialCompleted: 3,
+    icon: Icons.headphones_rounded,
+    color: Color(0xFF4A5D9E),
+  ),
+  _LearningTopic(
+    title: 'Flashcards Mastery',
+    subtitle: 'Recall regional words and their English meanings',
+    totalLessons: 8,
+    initialCompleted: 4,
+    icon: Icons.style_rounded,
+    color: Color(0xFFB37B24),
+  ),
+  _LearningTopic(
+    title: 'Dialect & Region Quiz',
+    subtitle: 'Answer multiple-choice heritage questions',
+    totalLessons: 5,
+    initialCompleted: 2,
+    icon: Icons.quiz_rounded,
+    color: Color(0xFF5E7A3C),
+  ),
+];
+
+class _MyRecordSection extends StatefulWidget {
+  const _MyRecordSection();
+
+  @override
+  State<_MyRecordSection> createState() => _MyRecordSectionState();
+}
+
+class _MyRecordSectionState extends State<_MyRecordSection> {
+  late List<int> _completedCounts = _learningTopics
+      .map((topic) => topic.initialCompleted)
+      .toList();
+
+  void _incrementTopic(int index) {
+    final topic = _learningTopics[index];
+    if (_completedCounts[index] >= topic.totalLessons) return;
+    setState(() => _completedCounts[index]++);
+  }
+
+  void _resetAll() {
+    setState(() {
+      _completedCounts = List<int>.filled(_learningTopics.length, 0);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totalLessons = _learningTopics.fold<int>(
+      0,
+      (sum, topic) => sum + topic.totalLessons,
+    );
+    final totalDone = _completedCounts.fold<int>(0, (sum, val) => sum + val);
+    final overallProgress = totalLessons == 0 ? 0.0 : totalDone / totalLessons;
+    final overallPercent = (overallProgress * 100).round();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'My Record',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Track how much of each learning topic you have completed.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: _resetAll,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Reset'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Overall Completion Progress Card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1F2A44), Color(0xFF283A5E)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Overall Learning Progress',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$overallPercent%',
+                    style: const TextStyle(
+                      color: Color(0xFFF3C6A8),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '$totalDone of $totalLessons lessons completed across ${_learningTopics.length} topics',
+                style: const TextStyle(
+                  color: Color(0xFFD6DCE8),
+                  fontSize: 12.5,
+                ),
+              ),
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: overallProgress,
+                  minHeight: 10,
+                  backgroundColor: Colors.white.withValues(alpha: 0.16),
+                  color: const Color(0xFFC25E3B),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        const Text(
+          'Topic Completion',
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2A44),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        ...List.generate(_learningTopics.length, (index) {
+          final topic = _learningTopics[index];
+          final done = _completedCounts[index];
+          final progress = done / topic.totalLessons;
+          final percent = (progress * 100).round();
+          final isComplete = done >= topic.totalLessons;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: topic.color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(topic.icon, color: topic.color, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            topic.title,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1F2A44),
+                            ),
+                          ),
+                          Text(
+                            topic.subtitle,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF5A6478),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '$percent%',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: topic.color,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 8,
+                    backgroundColor: const Color(0xFFEAE2D6),
+                    color: topic.color,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text(
+                      '$done / ${topic.totalLessons} completed',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF5A6478),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (isComplete)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 16,
+                            color: topic.color,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Completed',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: topic.color,
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      TextButton.icon(
+                        onPressed: () => _incrementTopic(index),
+                        icon: const Icon(Icons.add_rounded, size: 16),
+                        label: const Text('+1 Lesson'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
       ],
     );
   }

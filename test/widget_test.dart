@@ -78,5 +78,11 @@ void main() {
     expect(find.text('Match Words & Meanings'), findsOneWidget);
     expect(find.text('Regional Words'), findsOneWidget);
     expect(find.text('English Meanings'), findsOneWidget);
+
+    await tester.tap(find.text('My Record'));
+    await tester.pumpAndSettle();
+    expect(find.text('Overall Learning Progress'), findsOneWidget);
+    expect(find.text('Topic Completion'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsWidgets);
   });
 }
