@@ -79,14 +79,20 @@ void main() {
     expect(find.text('Listening Progress'), findsOneWidget);
     expect(find.text('Play'), findsWidgets);
 
+    await tester.ensureVisible(find.text('Play').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Play').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Pause'), findsOneWidget);
+    await tester.ensureVisible(find.text('Pause'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pause'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Resume'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Stop'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Stop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
