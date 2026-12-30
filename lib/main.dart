@@ -1,0 +1,724 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const DialoraApp());
+}
+
+class DialoraApp extends StatelessWidget {
+  const DialoraApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const seedColor = Color(0xFFC25E3B);
+    return MaterialApp(
+      title: 'Dialora',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seedColor,
+          primary: seedColor,
+          secondary: const Color(0xFF1F2A44),
+          surface: const Color(0xFFFAF6F0),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFFAF6F0),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFFAF6F0),
+          foregroundColor: Color(0xFF1F2A44),
+          elevation: 0,
+          scrolledUnderElevation: 1,
+        ),
+      ),
+      home: const DialoraHomePage(),
+    );
+  }
+}
+
+class DialectInfo {
+  const DialectInfo({
+    required this.name,
+    required this.region,
+    required this.greeting,
+    required this.meaning,
+    required this.summary,
+    required this.culturalNote,
+    required this.phrases,
+    required this.accent,
+  });
+
+  final String name;
+  final String region;
+  final String greeting;
+  final String meaning;
+  final String summary;
+  final String culturalNote;
+  final List<Map<String, String>> phrases;
+  final Color accent;
+}
+
+const List<DialectInfo> _featuredDialects = [
+  DialectInfo(
+    name: 'Kongu Tamil',
+    region: 'Western Tamil Nadu, India',
+    greeting: 'Vaanga, nallaa irukkeengalaa?',
+    meaning: 'Welcome, are you doing well?',
+    summary: 'Known for its warm, respectful tone and melodic endings.',
+    culturalNote: 'Spoken across Coimbatore, Erode, Tiruppur, and Salem, Kongu Tamil preserves classic agrarian terms and courteous speech habits rooted in local hospitality.',
+    phrases: [
+      {'phrase': 'Ennaanga?', 'meaning': 'Yes, what is it? (polite)'},
+      {'phrase': 'Saappitteengalaa?', 'meaning': 'Have you eaten?'},
+      {'phrase': 'Romba nandri', 'meaning': 'Thank you very much'},
+    ],
+    accent: Color(0xFFC25E3B),
+  ),
+  DialectInfo(
+    name: 'Bhojpuri',
+    region: 'Bihar & Eastern UP, India',
+    greeting: 'Pranaam, kaisan baa?',
+    meaning: 'Greetings, how are things?',
+    summary:
+        'Rich in folk songs, storytelling, and expressive everyday idioms.',
+    culturalNote: 'Bhojpuri carries centuries of oral poetry, seasonal harvest music, and vibrant festival traditions celebrated across northern India and diaspora communities.',
+    phrases: [
+      {'phrase': 'Hum theek baani', 'meaning': 'I am doing well'},
+      {'phrase': 'Aawa, baitha', 'meaning': 'Come, have a seat'},
+      {'phrase': 'Bahut badhiya', 'meaning': 'Very good'},
+    ],
+    accent: Color(0xFF2B6B6A),
+  ),
+  DialectInfo(
+    name: 'Konkani',
+    region: 'Goa & Coastal Karnataka, India',
+    greeting: 'Dev boro dis dium',
+    meaning: 'May God give you a good day',
+    summary:
+        'A coastal language shaped by music, maritime trade, and spice lore.',
+    culturalNote: 'Konkani blends rhythmic intonation with culinary and coastal heritage, passed down through lullabies, folk theatre, and family kitchens.',
+    phrases: [
+      {'phrase': 'Koso asa?', 'meaning': 'How are you?'},
+      {'phrase': 'Boro asa', 'meaning': 'I am well'},
+      {'phrase': 'Deva borem korum', 'meaning': 'Thank you'},
+    ],
+    accent: Color(0xFF4A5D9E),
+  ),
+  DialectInfo(
+    name: 'Scots',
+    region: 'Lowland Scotland, UK',
+    greeting: 'Fit like / Hoo are ye daein?',
+    meaning: 'How are you doing?',
+    summary:
+        'A historic tongue celebrated for vivid imagery and literary verse.',
+    culturalNote: 'With roots in Old English and Norse influence, Scots lives on in everyday humor, ballads, and the poetry of Robert Burns.',
+    phrases: [
+      {'phrase': 'Braw day', 'meaning': 'Lovely day'},
+      {'phrase': 'Haste ye back', 'meaning': 'Come back soon'},
+      {'phrase': 'Wee blether', 'meaning': 'A short friendly chat'},
+    ],
+    accent: Color(0xFF7B4B6A),
+  ),
+];
+
+class _TraditionItem {
+  const _TraditionItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+}
+
+const List<_TraditionItem> _traditions = [
+  _TraditionItem(
+    icon: Icons.music_note_rounded,
+    title: 'Folk Songs & Oral Verse',
+    subtitle: 'Hear how melody preserves vocabulary across generations.',
+  ),
+  _TraditionItem(
+    icon: Icons.restaurant_rounded,
+    title: 'Food & Local Idioms',
+    subtitle: 'Everyday expressions born around family kitchens and markets.',
+  ),
+  _TraditionItem(
+    icon: Icons.celebration_rounded,
+    title: 'Festivals & Greetings',
+    subtitle: 'Warm wishes tied to harvest seasons and community gatherings.',
+  ),
+];
+
+class DialoraHomePage extends StatefulWidget {
+  const DialoraHomePage({super.key});
+
+  @override
+  State<DialoraHomePage> createState() => _DialoraHomePageState();
+}
+
+class _DialoraHomePageState extends State<DialoraHomePage> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _dialectsKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToDialects() {
+    final target = _dialectsKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _showDialectDetails(DialectInfo dialect) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFFFAF6F0),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: dialect.accent.withValues(alpha: 0.14),
+                    child: Icon(
+                      Icons.record_voice_over_rounded,
+                      color: dialect.accent,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          dialect.name,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1F2A44),
+                          ),
+                        ),
+                        Text(
+                          dialect.region,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF5A6478),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: dialect.accent.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '"${dialect.greeting}"',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: dialect.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dialect.meaning,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF3E4759),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Cultural Note',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1F2A44),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                dialect.culturalNote,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                  color: Color(0xFF3E4759),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Everyday Phrases',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1F2A44),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...dialect.phrases.map(
+                (entry) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${entry['phrase']}: ',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1F2A44),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          entry['meaning'] ?? '',
+                          style: const TextStyle(color: Color(0xFF5A6478)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.public_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Dialora',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _scrollToDialects,
+            child: const Text('Dialects'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        controller: _scrollController,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 880),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Hero section
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1F2A44),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'REGIONAL VOICES & HERITAGE',
+                            style: TextStyle(
+                              color: Color(0xFFF3C6A8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Discover Regional Dialects & Living Culture',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Dialora connects you with local expressions, greetings, and cultural stories that keep every region’s voice alive.',
+                          style: TextStyle(
+                            color: Color(0xFFD6DCE8),
+                            fontSize: 15,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        FilledButton.icon(
+                          onPressed: _scrollToDialects,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFFC25E3B),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: const Icon(Icons.explore_rounded, size: 18),
+                          label: const Text(
+                            'Explore Dialects',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Quick highlights strip
+                  Row(
+                    children: const [
+                      Expanded(
+                        child: _HighlightTile(
+                          value: '4',
+                          label: 'Featured Dialects',
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: _HighlightTile(
+                          value: '3',
+                          label: 'Cultural Themes',
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: _HighlightTile(
+                          value: '12+',
+                          label: 'Local Phrases',
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  // Featured Dialects
+                  Container(
+                    key: _dialectsKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Featured Dialects',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1F2A44),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Tap any card to read its cultural note and everyday phrases.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF5A6478),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ..._featuredDialects.map(
+                          (dialect) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _DialectCard(
+                              dialect: dialect,
+                              onTap: () => _showDialectDetails(dialect),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Traditions section
+                  const Text(
+                    'Culture Through Language',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ..._traditions.map(
+                    (item) => Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFEAE2D6)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3E8DC),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              item.icon,
+                              color: const Color(0xFFC25E3B),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF1F2A44),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF5A6478),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+                  const Divider(color: Color(0xFFE3DACB)),
+                  const SizedBox(height: 12),
+                  const Center(
+                    child: Text(
+                      'Dialora — Celebrating regional dialects and culture.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7385)),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HighlightTile extends StatelessWidget {
+  const _HighlightTile({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFEAE2D6)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFFC25E3B),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF5A6478)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DialectCard extends StatelessWidget {
+  const _DialectCard({required this.dialect, required this.onTap});
+
+  final DialectInfo dialect;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFEAE2D6)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 4,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: dialect.accent,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            dialect.name,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF1F2A44),
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: Color(0xFF8A92A3),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      dialect.region,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF6B7385),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '"${dialect.greeting}" — ${dialect.meaning}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: dialect.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dialect.summary,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF4F586B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
