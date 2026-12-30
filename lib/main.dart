@@ -1096,7 +1096,7 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 28),
 
-        // Did You Know? facts section
+        // Did You Know? section
         const _DidYouKnowSection(),
 
         const SizedBox(height: 28),
@@ -5346,48 +5346,48 @@ class _MyRecordSectionState extends State<_MyRecordSection> {
 
 class _DialectFact {
   const _DialectFact({
-    required this.tag,
     required this.title,
     required this.fact,
+    required this.tag,
     required this.icon,
     required this.color,
   });
 
-  final String tag;
   final String title;
   final String fact;
+  final String tag;
   final IconData icon;
   final Color color;
 }
 
 const List<_DialectFact> _dialectFacts = [
   _DialectFact(
-    tag: 'Kongu Tamil',
-    title: 'Polite Agrarian Roots',
-    fact: 'Kongu Tamil preserves respectful verb endings like "-nga" and classic farming terms rarely heard in modern urban speech.',
-    icon: Icons.agriculture_rounded,
+    title: 'Over 19,500 Spoken Tongues',
+    fact: 'India’s census records more than 19,500 distinct mother tongues and dialects, shaped by centuries of migration, trade, and geography.',
+    tag: 'Diversity',
+    icon: Icons.public_rounded,
     color: Color(0xFFC25E3B),
   ),
   _DialectFact(
-    tag: 'Bhojpuri',
-    title: 'Spoken Across Continents',
-    fact: 'Beyond Bihar and eastern UP, Bhojpuri traveled with 19th-century migration to Mauritius, Fiji, Suriname, and the Caribbean.',
-    icon: Icons.public_rounded,
+    title: 'Polite Melodic Endings',
+    fact: 'Kongu Tamil is widely admired for softening everyday requests with respectful plural endings like "-nga", turning simple questions into warm welcomes.',
+    tag: 'South',
+    icon: Icons.record_voice_over_rounded,
     color: Color(0xFF2B6B6A),
   ),
   _DialectFact(
-    tag: 'Konkani',
-    title: 'One Tongue, Five Scripts',
-    fact: 'Konkani is written across coastal communities in Devanagari, Roman, Kannada, Malayalam, and Perso-Arabic scripts.',
-    icon: Icons.translate_rounded,
-    color: Color(0xFF4A5D9E),
+    title: 'Folk Songs Carry History',
+    fact: 'Bhojpuri and Awadhi preserved centuries of seasonal farming vocabulary, festival stories, and oral poetry long before printed books reached villages.',
+    tag: 'North',
+    icon: Icons.music_note_rounded,
+    color: Color(0xFFB37B24),
   ),
   _DialectFact(
-    tag: 'Scots',
-    title: 'Expressive Weather Words',
-    fact: 'Scots boasts vivid words for weather and mood — like "dreich" for dreary, cold, damp days — immortalized in ballads and poetry.',
-    icon: Icons.cloud_rounded,
-    color: Color(0xFF7B4B6A),
+    title: 'Coastal Spice-Trade Blends',
+    fact: 'Konkani absorbed words from Portuguese, Marathi, and Kannada across coastal harbors, creating a rhythmic dialect uniquely tied to sea and kitchen culture.',
+    tag: 'West',
+    icon: Icons.waves_rounded,
+    color: Color(0xFF4A5D9E),
   ),
 ];
 
@@ -5410,9 +5410,9 @@ class _DidYouKnowSection extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3E8DC),
+                  color: const Color(0xFFC25E3B).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -5434,15 +5434,15 @@ class _DidYouKnowSection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           const Text(
-            'Fascinating linguistic and cultural facts about regional dialects.',
+            'Interesting facts about regional dialects and how communities keep them alive.',
             style: TextStyle(fontSize: 13.5, color: Color(0xFF5A6478)),
           ),
           const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
-              final isTwoCol = constraints.maxWidth >= 560;
+              final isTwoCol = constraints.maxWidth >= 600;
               const spacing = 12.0;
               final cardWidth = isTwoCol
                   ? (constraints.maxWidth - spacing) / 2
@@ -5466,8 +5466,8 @@ class _DidYouKnowSection extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(item.icon, size: 17, color: item.color),
-                              const SizedBox(width: 6),
+                              Icon(item.icon, size: 18, color: item.color),
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -5475,12 +5475,12 @@ class _DidYouKnowSection extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: item.color.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   item.tag,
                                   style: TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: item.color,
                                   ),

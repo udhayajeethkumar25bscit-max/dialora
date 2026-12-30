@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Same Phrase, Three Regions'), findsOneWidget);
     expect(find.text('"How are you?"'), findsOneWidget);
     expect(find.text('Did You Know?'), findsOneWidget);
-    expect(find.text('One Tongue, Five Scripts'), findsOneWidget);
+    expect(find.text('Over 19,500 Spoken Tongues'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
