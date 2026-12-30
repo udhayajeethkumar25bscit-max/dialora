@@ -155,9 +155,25 @@ class DialoraHomePage extends StatefulWidget {
   State<DialoraHomePage> createState() => _DialoraHomePageState();
 }
 
+class _NavItem {
+  const _NavItem({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
+const List<_NavItem> _navItems = [
+  _NavItem(label: 'Home', icon: Icons.home_rounded),
+  _NavItem(label: 'Explore', icon: Icons.explore_rounded),
+  _NavItem(label: 'Learn', icon: Icons.menu_book_rounded),
+  _NavItem(label: 'Activities', icon: Icons.extension_rounded),
+  _NavItem(label: 'My Record', icon: Icons.bar_chart_rounded),
+];
+
 class _DialoraHomePageState extends State<DialoraHomePage> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _dialectsKey = GlobalKey();
+  int _selectedTabIndex = 0;
 
   @override
   void dispose() {
@@ -325,6 +341,304 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
     );
   }
 
+  void _selectTab(int index) {
+    if (_selectedTabIndex == index) return;
+    setState(() => _selectedTabIndex = index);
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
+  Widget _buildSectionPlaceholder({
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFEAE2D6)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E8DC),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(icon, size: 36, color: const Color(0xFFC25E3B)),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF1F2A44),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              height: 1.5,
+              color: Color(0xFF5A6478),
+            ),
+          ),
+          const SizedBox(height: 22),
+          OutlinedButton.icon(
+            onPressed: () => _selectTab(0),
+            icon: const Icon(Icons.arrow_back_rounded, size: 18),
+            label: const Text('Back to Home'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveTabContent() {
+    switch (_selectedTabIndex) {
+      case 1:
+        return _buildSectionPlaceholder(
+          icon: Icons.explore_rounded,
+          title: 'Explore Dialects',
+          description: 'Browse regional dialects, greetings, and cultural notes from communities around the world.',
+        );
+      case 2:
+        return _buildSectionPlaceholder(
+          icon: Icons.menu_book_rounded,
+          title: 'Learn',
+          description: 'Guided phrase lessons, pronunciation notes, and cultural context tailored to each dialect.',
+        );
+      case 3:
+        return _buildSectionPlaceholder(
+          icon: Icons.extension_rounded,
+          title: 'Activities',
+          description: 'Interactive quizzes, phrase matching, and listening challenges coming soon.',
+        );
+      case 4:
+        return _buildSectionPlaceholder(
+          icon: Icons.bar_chart_rounded,
+          title: 'My Record',
+          description: 'Track your learning streak, saved phrases, and completed cultural activities here.',
+        );
+      default:
+        return _buildHomeContent();
+    }
+  }
+
+  Widget _buildHomeContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Hero section
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1F2A44),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'REGIONAL VOICES & HERITAGE',
+                  style: TextStyle(
+                    color: Color(0xFFF3C6A8),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Discover Regional Dialects & Living Culture',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Dialora connects you with local expressions, greetings, and cultural stories that keep every region’s voice alive.',
+                style: TextStyle(
+                  color: Color(0xFFD6DCE8),
+                  fontSize: 15,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                onPressed: _scrollToDialects,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFC25E3B),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.explore_rounded, size: 18),
+                label: const Text(
+                  'Explore Dialects',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        // Quick highlights strip
+        Row(
+          children: const [
+            Expanded(
+              child: _HighlightTile(value: '4', label: 'Featured Dialects'),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: _HighlightTile(value: '3', label: 'Cultural Themes'),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: _HighlightTile(value: '12+', label: 'Local Phrases'),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 32),
+
+        // Featured Dialects
+        Container(
+          key: _dialectsKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Featured Dialects',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1F2A44),
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Tap any card to read its cultural note and everyday phrases.',
+                style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+              ),
+              const SizedBox(height: 16),
+              ..._featuredDialects.map(
+                (dialect) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _DialectCard(
+                    dialect: dialect,
+                    onTap: () => _showDialectDetails(dialect),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        // Traditions section
+        const Text(
+          'Culture Through Language',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2A44),
+          ),
+        ),
+        const SizedBox(height: 12),
+        ..._traditions.map(
+          (item) => Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E8DC),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(item.icon, color: const Color(0xFFC25E3B)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1F2A44),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.subtitle,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF5A6478),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 28),
+        const Divider(color: Color(0xFFE3DACB)),
+        const SizedBox(height: 12),
+        const Center(
+          child: Text(
+            'Dialora — Celebrating regional dialects and culture.',
+            style: TextStyle(fontSize: 12, color: Color(0xFF6B7385)),
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -355,13 +669,69 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: _scrollToDialects,
-            child: const Text('Dialects'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(52),
+          child: Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Color(0xFFEAE2D6))),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: List.generate(_navItems.length, (index) {
+                  final item = _navItems[index];
+                  final isSelected = _selectedTabIndex == index;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Material(
+                      color: isSelected
+                          ? const Color(0xFF1F2A44)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _selectTab(index),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                item.icon,
+                                size: 17,
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF5A6478),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                item.label,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : const Color(0xFF1F2A44),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
-        ],
+        ),
       ),
       body: SingleChildScrollView(
         controller: _scrollController,
@@ -370,223 +740,7 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
             constraints: const BoxConstraints(maxWidth: 880),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Hero section
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1F2A44),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            'REGIONAL VOICES & HERITAGE',
-                            style: TextStyle(
-                              color: Color(0xFFF3C6A8),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'Discover Regional Dialects & Living Culture',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Dialora connects you with local expressions, greetings, and cultural stories that keep every region’s voice alive.',
-                          style: TextStyle(
-                            color: Color(0xFFD6DCE8),
-                            fontSize: 15,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        FilledButton.icon(
-                          onPressed: _scrollToDialects,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFC25E3B),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 14,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          icon: const Icon(Icons.explore_rounded, size: 18),
-                          label: const Text(
-                            'Explore Dialects',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Quick highlights strip
-                  Row(
-                    children: const [
-                      Expanded(
-                        child: _HighlightTile(
-                          value: '4',
-                          label: 'Featured Dialects',
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: _HighlightTile(
-                          value: '3',
-                          label: 'Cultural Themes',
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: _HighlightTile(
-                          value: '12+',
-                          label: 'Local Phrases',
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // Featured Dialects
-                  Container(
-                    key: _dialectsKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Featured Dialects',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1F2A44),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Tap any card to read its cultural note and everyday phrases.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF5A6478),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ..._featuredDialects.map(
-                          (dialect) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _DialectCard(
-                              dialect: dialect,
-                              onTap: () => _showDialectDetails(dialect),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Traditions section
-                  const Text(
-                    'Culture Through Language',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1F2A44),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ..._traditions.map(
-                    (item) => Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFEAE2D6)),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF3E8DC),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              item.icon,
-                              color: const Color(0xFFC25E3B),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1F2A44),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  item.subtitle,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Color(0xFF5A6478),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 28),
-                  const Divider(color: Color(0xFFE3DACB)),
-                  const SizedBox(height: 12),
-                  const Center(
-                    child: Text(
-                      'Dialora — Celebrating regional dialects and culture.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7385)),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
+              child: _buildActiveTabContent(),
             ),
           ),
         ),
