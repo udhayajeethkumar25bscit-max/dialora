@@ -38,6 +38,7 @@ class DialectInfo {
   const DialectInfo({
     required this.name,
     required this.language,
+    required this.family,
     required this.state,
     required this.region,
     required this.greeting,
@@ -50,6 +51,7 @@ class DialectInfo {
 
   final String name;
   final String language;
+  final String family;
   final String state;
   final String region;
   final String greeting;
@@ -64,8 +66,9 @@ const List<DialectInfo> _featuredDialects = [
   DialectInfo(
     name: 'Kongu Tamil',
     language: 'Tamil',
+    family: 'Dravidian',
     state: 'Tamil Nadu',
-    region: 'Western Tamil Nadu, India',
+    region: 'South • Western Tamil Nadu, India',
     greeting: 'Vaanga, nallaa irukkeengalaa?',
     meaning: 'Welcome, are you doing well?',
     summary: 'Known for its warm, respectful tone and melodic endings.',
@@ -80,8 +83,9 @@ const List<DialectInfo> _featuredDialects = [
   DialectInfo(
     name: 'Bhojpuri',
     language: 'Bhojpuri',
+    family: 'Indo-Aryan',
     state: 'Bihar & Uttar Pradesh',
-    region: 'Bihar & Eastern UP, India',
+    region: 'North • Bihar & Eastern UP, India',
     greeting: 'Pranaam, kaisan baa?',
     meaning: 'Greetings, how are things?',
     summary:
@@ -97,8 +101,9 @@ const List<DialectInfo> _featuredDialects = [
   DialectInfo(
     name: 'Konkani',
     language: 'Konkani',
+    family: 'Indo-Aryan',
     state: 'Goa & Karnataka',
-    region: 'Goa & Coastal Karnataka, India',
+    region: 'West • Goa & Coastal Karnataka, India',
     greeting: 'Dev boro dis dium',
     meaning: 'May God give you a good day',
     summary:
@@ -114,6 +119,7 @@ const List<DialectInfo> _featuredDialects = [
   DialectInfo(
     name: 'Scots',
     language: 'Scots',
+    family: 'Germanic',
     state: 'Scotland',
     region: 'Lowland Scotland, UK',
     greeting: 'Fit like / Hoo are ye daein?',
@@ -127,6 +133,74 @@ const List<DialectInfo> _featuredDialects = [
       {'phrase': 'Wee blether', 'meaning': 'A short friendly chat'},
     ],
     accent: Color(0xFF7B4B6A),
+  ),
+  DialectInfo(
+    name: 'Awadhi',
+    language: 'Awadhi',
+    family: 'Indo-Aryan',
+    state: 'Uttar Pradesh',
+    region: 'North • Awadh, Uttar Pradesh, India',
+    greeting: 'Salaam / Ram Ram, kaise ho?',
+    meaning: 'Greetings, how are you?',
+    summary: 'Lyrical heartland dialect famous for classical epics and courtly politeness.',
+    culturalNote: 'Centered around Lucknow and Ayodhya, Awadhi shaped devotional poetry like the Ramcharitmanas and remains beloved for its gentle etiquette.',
+    phrases: [
+      {'phrase': 'Hum theek hai', 'meaning': 'I am fine'},
+      {'phrase': 'Ka haal ba?', 'meaning': 'What is the news?'},
+      {'phrase': 'Bahut sukriya', 'meaning': 'Many thanks'},
+    ],
+    accent: Color(0xFF3A7D6C),
+  ),
+  DialectInfo(
+    name: 'Bengali (Rarh)',
+    language: 'Bengali',
+    family: 'Indo-Aryan',
+    state: 'West Bengal',
+    region: 'East • Western Bengal, India',
+    greeting: 'Namaskar, kemon achen?',
+    meaning: 'Hello, how are you?',
+    summary: 'Warm literary rhythm rooted in riverine folk culture and poetry.',
+    culturalNote: 'Spoken across Kolkata and surrounding districts, this variety carries the musicality of Baul songs, theatre, and seasonal festivals.',
+    phrases: [
+      {'phrase': 'Bhalo achi', 'meaning': 'I am well'},
+      {'phrase': 'Ki khobor?', 'meaning': 'What is new?'},
+      {'phrase': 'Dhonnobad', 'meaning': 'Thank you'},
+    ],
+    accent: Color(0xFFB37B24),
+  ),
+  DialectInfo(
+    name: 'Varhadi Marathi',
+    language: 'Marathi',
+    family: 'Indo-Aryan',
+    state: 'Maharashtra',
+    region: 'West • Vidarbha, Maharashtra, India',
+    greeting: 'Ram Ram, kase ahat?',
+    meaning: 'Greetings, how are you?',
+    summary: 'A lively, candid dialect celebrated in humor, theatre, and folk tales.',
+    culturalNote: 'Spoken in the Vidarbha region, Varhadi stands out for crisp consonant shifts, witty proverbs, and warm community gatherings.',
+    phrases: [
+      {'phrase': 'Kay mhanta?', 'meaning': 'What do you say?'},
+      {'phrase': 'Mi bara ahe', 'meaning': 'I am fine'},
+      {'phrase': 'Khuup dhanyavaad', 'meaning': 'Thank you very much'},
+    ],
+    accent: Color(0xFF3C6382),
+  ),
+  DialectInfo(
+    name: 'Assamese (Kamrupi)',
+    language: 'Assamese',
+    family: 'Indo-Aryan',
+    state: 'Assam',
+    region: 'Northeast • Lower Assam, India',
+    greeting: 'Nomoskar, kene ase?',
+    meaning: 'Hello, how are you?',
+    summary: 'Distinctive hill-and-valley speech tied to Bihu music and silk weaving.',
+    culturalNote: 'Kamrupi Assamese preserves vibrant vowel tones and ancient folk sayings echoed during Bihu celebrations across the Brahmaputra valley.',
+    phrases: [
+      {'phrase': 'Bhal ase', 'meaning': 'I am doing well'},
+      {'phrase': 'Ki khobor?', 'meaning': 'How are things?'},
+      {'phrase': 'Dhonyobad', 'meaning': 'Thank you'},
+    ],
+    accent: Color(0xFF5E7A3C),
   ),
 ];
 
@@ -281,6 +355,7 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
         default:
           return dialect.name.toLowerCase().contains(query) ||
               dialect.language.toLowerCase().contains(query) ||
+              dialect.family.toLowerCase().contains(query) ||
               dialect.state.toLowerCase().contains(query) ||
               dialect.region.toLowerCase().contains(query);
       }
@@ -676,8 +751,8 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
     switch (_selectedTabIndex) {
       case 1:
         return Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 24),
-          child: _buildSearchSection(heading: 'Explore Dialects'),
+          padding: const EdgeInsets.only(top: 8, bottom: 28),
+          child: _buildArchivePage(),
         );
       case 2:
         return _buildSectionPlaceholder(
@@ -700,6 +775,154 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
       default:
         return _buildHomeContent();
     }
+  }
+
+  Widget _buildArchivePage() {
+    final results = _filteredDialects;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Dialect Archive',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Explore regional dialects by name, region, language, family, and cultural summary.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1F2A44),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${results.length} ${results.length == 1 ? 'Dialect' : 'Dialects'}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _searchQuery = value),
+          decoration: InputDecoration(
+            hintText: 'Filter archive by name, region, language, or family...',
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: Color(0xFF5A6478),
+            ),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Clear search',
+                    onPressed: _clearSearch,
+                  )
+                : null,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFEAE2D6)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFEAE2D6)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: Color(0xFFC25E3B),
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (results.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.search_off_rounded,
+                  size: 32,
+                  color: Color(0xFF8A92A3),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'No archived dialects match your search',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: _clearSearch,
+                  child: const Text('Clear filter'),
+                ),
+              ],
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isTwoCol = constraints.maxWidth >= 620;
+              const spacing = 14.0;
+              final cardWidth = isTwoCol
+                  ? (constraints.maxWidth - spacing) / 2
+                  : constraints.maxWidth;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: results.map((dialect) {
+                  return SizedBox(
+                    width: cardWidth,
+                    child: _DialectArchiveCard(
+                      dialect: dialect,
+                      onTap: () => _showDialectDetails(dialect),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+      ],
+    );
   }
 
   Widget _buildHomeContent() {
@@ -820,7 +1043,7 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
               );
 
               final mapWidget = _DialectMapIllustration(
-                dialects: _featuredDialects,
+                dialects: _featuredDialects.take(4).toList(),
                 onDialectTap: _showDialectDetails,
               );
 
@@ -1626,6 +1849,127 @@ class _RegionCategoryCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DialectArchiveCard extends StatelessWidget {
+  const _DialectArchiveCard({required this.dialect, required this.onTap});
+
+  final DialectInfo dialect;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFEAE2D6)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      dialect.name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1F2A44),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: dialect.accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      dialect.family,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: dialect.accent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _ArchiveMetaRow(
+                icon: Icons.location_on_outlined,
+                label: 'Region',
+                value: dialect.region,
+              ),
+              const SizedBox(height: 4),
+              _ArchiveMetaRow(
+                icon: Icons.translate_rounded,
+                label: 'Language',
+                value: dialect.language,
+              ),
+              const SizedBox(height: 4),
+              _ArchiveMetaRow(
+                icon: Icons.account_tree_outlined,
+                label: 'Family',
+                value: dialect.family,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                dialect.summary,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: Color(0xFF4F586B),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArchiveMetaRow extends StatelessWidget {
+  const _ArchiveMetaRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 14, color: const Color(0xFF6B7385)),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            '$label: $value',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF5A6478)),
+          ),
+        ),
+      ],
     );
   }
 }
