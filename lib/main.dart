@@ -1101,6 +1101,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 28),
 
+        // Visual Dialect Evolution Timeline
+        const _DialectTimelineSection(),
+
+        const SizedBox(height: 28),
+
         // Traditions section
         const Text(
           'Culture Through Language',
@@ -5514,6 +5519,290 @@ class _DidYouKnowSection extends StatelessWidget {
               );
             },
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineStage {
+  const _TimelineStage({
+    required this.era,
+    required this.title,
+    required this.description,
+    required this.sampleWord,
+  });
+
+  final String era;
+  final String title;
+  final String description;
+  final String sampleWord;
+}
+
+class _DialectTimelineData {
+  const _DialectTimelineData({
+    required this.dialectName,
+    required this.color,
+    required this.stages,
+  });
+
+  final String dialectName;
+  final Color color;
+  final List<_TimelineStage> stages;
+}
+
+const List<_DialectTimelineData> _dialectTimelines = [
+  _DialectTimelineData(
+    dialectName: 'Kongu Tamil',
+    color: Color(0xFFC25E3B),
+    stages: [
+      _TimelineStage(
+        era: '300 BCE – 300 CE',
+        title: 'Sangam Roots',
+        description: 'Early poetic Tamil established agrarian and trade vocabulary across the western Kongu Nadu plains.',
+        sampleWord: '“Naadu” (region / land)',
+      ),
+      _TimelineStage(
+        era: '900 – 1400 CE',
+        title: 'Medieval Hospitality Speech',
+        description: 'Temple towns and weaving guilds fostered gentle, courteous endings that distinguished Kongu speech.',
+        sampleWord: '“Vaanga” (warm welcome)',
+      ),
+      _TimelineStage(
+        era: '1800s',
+        title: 'Regional Consolidation',
+        description: 'Coimbatore, Erode, and Salem grew into commercial hubs, carrying local idioms into everyday markets.',
+        sampleWord: '“Ennaanga?” (polite yes)',
+      ),
+      _TimelineStage(
+        era: 'Today',
+        title: 'Modern Media & Pride',
+        description: 'Cinema, podcasts, and social media celebrate Kongu Tamil’s melodic tone across younger generations.',
+        sampleWord: '“Nallaa irukkeengalaa?”',
+      ),
+    ],
+  ),
+  _DialectTimelineData(
+    dialectName: 'Bhojpuri',
+    color: Color(0xFF2B6B6A),
+    stages: [
+      _TimelineStage(
+        era: '600 – 1000 CE',
+        title: 'Prakrit & Apabhramsa Origins',
+        description: 'Evolved from eastern Indo-Aryan Prakrit dialects spoken along the fertile Gangetic plains.',
+        sampleWord: '“Baa” (is / exists)',
+      ),
+      _TimelineStage(
+        era: '1400 – 1700 CE',
+        title: 'Bhakti & Folk Traditions',
+        description: 'Saint-poets and seasonal harvest songs spread expressive idioms from village to village.',
+        sampleWord: '“Pranaam” (greeting)',
+      ),
+      _TimelineStage(
+        era: '1800s – 1900s',
+        title: 'Global Diaspora Journeys',
+        description: 'Speakers carried Bhojpuri music and storytelling to Mauritius, Fiji, Suriname, and the Caribbean.',
+        sampleWord: '“Aawa, baitha”',
+      ),
+      _TimelineStage(
+        era: 'Today',
+        title: 'Vibrant Cinema & Digital Voice',
+        description: 'Film, folk fusion, and online creators keep Bhojpuri thriving across India and worldwide communities.',
+        sampleWord: '“Kaisan baa?”',
+      ),
+    ],
+  ),
+];
+
+class _DialectTimelineSection extends StatefulWidget {
+  const _DialectTimelineSection();
+
+  @override
+  State<_DialectTimelineSection> createState() =>
+      _DialectTimelineSectionState();
+}
+
+class _DialectTimelineSectionState extends State<_DialectTimelineSection> {
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _dialectTimelines[_selectedIndex];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFEAE2D6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: data.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.timeline_rounded,
+                  color: data.color,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'How Dialects Evolved',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'A visual timeline showing how regional speech developed and changed over time.',
+            style: TextStyle(fontSize: 13.5, color: Color(0xFF5A6478)),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(_dialectTimelines.length, (index) {
+              final item = _dialectTimelines[index];
+              final selected = _selectedIndex == index;
+              return ChoiceChip(
+                label: Text(item.dialectName),
+                selected: selected,
+                onSelected: (_) => setState(() => _selectedIndex = index),
+                selectedColor: item.color,
+                backgroundColor: const Color(0xFFFAF6F0),
+                side: BorderSide(
+                  color: selected ? item.color : const Color(0xFFEAE2D6),
+                ),
+                labelStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? Colors.white : const Color(0xFF1F2A44),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 20),
+          ...List.generate(data.stages.length, (index) {
+            final stage = data.stages[index];
+            final isLast = index == data.stages.length - 1;
+
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 28,
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 14,
+                          height: 14,
+                          margin: const EdgeInsets.only(top: 6),
+                          decoration: BoxDecoration(
+                            color: data.color,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: data.color.withValues(alpha: 0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!isLast)
+                          Expanded(
+                            child: Container(
+                              width: 2.5,
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              color: data.color.withValues(alpha: 0.28),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: isLast ? 0 : 14),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFAF6F0),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFEAE2D6)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: data.color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              stage.era,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: data.color,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            stage.title,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1F2A44),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            stage.description,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              height: 1.45,
+                              color: Color(0xFF4F586B),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            stage.sampleWord,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              fontStyle: FontStyle.italic,
+                              color: data.color,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );
