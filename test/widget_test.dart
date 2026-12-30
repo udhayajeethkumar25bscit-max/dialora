@@ -86,6 +86,9 @@ void main() {
     await tester.tap(find.text('My Record'));
     await tester.pumpAndSettle();
     expect(find.text('Overall Learning Progress'), findsOneWidget);
+    expect(find.text('Saved Dialects'), findsOneWidget);
+    expect(find.text('Completed Activities'), findsOneWidget);
+    expect(find.text('Quiz Scores'), findsOneWidget);
     expect(find.text('Topic Completion'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsWidgets);
   });

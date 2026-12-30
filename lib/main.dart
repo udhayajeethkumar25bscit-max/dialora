@@ -326,6 +326,23 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
   String _searchFilter = 'All';
   String? _selectedMapRegion;
   final Set<String> _savedDialects = <String>{};
+  final Set<String> _completedActivities = <String>{
+    'Greetings & Hospitality',
+    'Interactive Flashcards',
+  };
+  final List<int> _quizScores = <int>[4, 5];
+
+  void _recordQuizScore(int score) {
+    setState(() {
+      _quizScores.add(score);
+      _completedActivities.add('Dialect & Region Quiz');
+    });
+  }
+
+  void _markActivityCompleted(String activityName) {
+    if (_completedActivities.contains(activityName)) return;
+    setState(() => _completedActivities.add(activityName));
+  }
 
   void _toggleSaveDialect(DialectInfo dialect) {
     final alreadySaved = _savedDialects.contains(dialect.name);
@@ -669,9 +686,12 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           ),
         );
       case 3:
-        return const Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 28),
-          child: _ActivitiesHubSection(),
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 28),
+          child: _ActivitiesHubSection(
+            onQuizCompleted: _recordQuizScore,
+            onActivityCompleted: _markActivityCompleted,
+          ),
         );
       case 4:
         return Padding(
@@ -680,6 +700,8 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
             savedDialects: _featuredDialects
                 .where((d) => _savedDialects.contains(d.name))
                 .toList(),
+            completedActivities: _completedActivities.toList(),
+            quizScores: _quizScores,
             onOpenDialect: _showDialectDetails,
             onRemoveSaved: _toggleSaveDialect,
           ),
@@ -3860,7 +3882,10 @@ class _FlashcardsActivitySectionState
 }
 
 class _ActivitiesHubSection extends StatefulWidget {
-  const _ActivitiesHubSection();
+  const _ActivitiesHubSection({this.onQuizCompleted, this.onActivityCompleted});
+
+  final ValueChanged<int>? onQuizCompleted;
+  final ValueChanged<String>? onActivityCompleted;
 
   @override
   State<_ActivitiesHubSection> createState() => _ActivitiesHubSectionState();
@@ -3941,9 +3966,12 @@ class _ActivitiesHubSectionState extends State<_ActivitiesHubSection> {
         if (_selectedMode == 0)
           const _FlashcardsActivitySection()
         else if (_selectedMode == 1)
-          const _DialectQuizSection()
+          _DialectQuizSection(onQuizCompleted: widget.onQuizCompleted)
         else
-          const _WordMatchingSection(),
+          _WordMatchingSection(
+            onCompleted: () =>
+                widget.onActivityCompleted?.call('Match Words & Meanings'),
+          ),
       ],
     );
   }
@@ -4016,7 +4044,9 @@ const List<_QuizQuestion> _quizQuestions = [
 ];
 
 class _DialectQuizSection extends StatefulWidget {
-  const _DialectQuizSection();
+  const _DialectQuizSection({this.onQuizCompleted});
+
+  final ValueChanged<int>? onQuizCompleted;
 
   @override
   State<_DialectQuizSection> createState() => _DialectQuizSectionState();
@@ -4046,6 +4076,7 @@ class _DialectQuizSectionState extends State<_DialectQuizSection> {
         _selectedOption = null;
       });
     } else {
+      widget.onQuizCompleted?.call(_score);
       setState(() => _quizFinished = true);
     }
   }
@@ -4370,7 +4401,9 @@ const List<_MatchPair> _matchPairs = [
 ];
 
 class _WordMatchingSection extends StatefulWidget {
-  const _WordMatchingSection();
+  const _WordMatchingSection({this.onCompleted});
+
+  final VoidCallback? onCompleted;
 
   @override
   State<_WordMatchingSection> createState() => _WordMatchingSectionState();
@@ -4415,6 +4448,9 @@ class _WordMatchingSectionState extends State<_WordMatchingSection> {
             ? 'All pairs matched! Great job!'
             : 'Matched "${_matchPairs[pairIndex].word}" correctly!';
       });
+      if (_matchedIndices.length == _matchPairs.length) {
+        widget.onCompleted?.call();
+      }
     } else {
       final chosenWord = _matchPairs[_selectedWordIndex!].word;
       setState(() {
@@ -4771,11 +4807,15 @@ const List<_LearningTopic> _learningTopics = [
 class _MyRecordSection extends StatefulWidget {
   const _MyRecordSection({
     required this.savedDialects,
+    required this.completedActivities,
+    required this.quizScores,
     required this.onOpenDialect,
     required this.onRemoveSaved,
   });
 
   final List<DialectInfo> savedDialects;
+  final List<String> completedActivities;
+  final List<int> quizScores;
   final ValueChanged<DialectInfo> onOpenDialect;
   final ValueChanged<DialectInfo> onRemoveSaved;
 
@@ -4982,6 +5022,187 @@ class _MyRecordSectionState extends State<_MyRecordSection> {
                   onPressed: () => widget.onRemoveSaved(dialect),
                 ),
               ),
+            ),
+          ),
+
+        const SizedBox(height: 22),
+
+        // Completed Activities section
+        Row(
+          children: [
+            const Text(
+              'Completed Activities',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1F2A44),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2B6B6A).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                '${widget.completedActivities.length}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2B6B6A),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (widget.completedActivities.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: const Text(
+              'Complete flashcards, word matching, or a quiz to see them listed here.',
+              style: TextStyle(fontSize: 13, color: Color(0xFF5A6478)),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: widget.completedActivities.map((activity) {
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFEAE2D6)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: Color(0xFF2B6B6A),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      activity,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1F2A44),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+
+        const SizedBox(height: 22),
+
+        // Quiz Scores section
+        const Text(
+          'Quiz Scores',
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2A44),
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (widget.quizScores.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: const Text(
+              'No quiz attempts yet. Head to Activities → Quiz to test your knowledge!',
+              style: TextStyle(fontSize: 13, color: Color(0xFF5A6478)),
+            ),
+          )
+        else
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.emoji_events_rounded,
+                      color: Color(0xFFC25E3B),
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Best Score: ${widget.quizScores.reduce((a, b) => a > b ? a : b)} / ${_quizQuestions.length}',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1F2A44),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${widget.quizScores.length} ${widget.quizScores.length == 1 ? 'Attempt' : 'Attempts'}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF5A6478),
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 22, color: Color(0xFFEAE2D6)),
+                ...List.generate(widget.quizScores.length, (i) {
+                  final score = widget.quizScores[i];
+                  final pct = ((score / _quizQuestions.length) * 100).round();
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Attempt ${i + 1}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF5A6478),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '$score / ${_quizQuestions.length} ($pct%)',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1F2A44),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
             ),
           ),
 
