@@ -554,151 +554,10 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
   }
 
   void _showDialectDetails(DialectInfo dialect) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFFFAF6F0),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DialectDetailPage(dialect: dialect),
       ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.black26,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: dialect.accent.withValues(alpha: 0.14),
-                    child: Icon(
-                      Icons.record_voice_over_rounded,
-                      color: dialect.accent,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          dialect.name,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F2A44),
-                          ),
-                        ),
-                        Text(
-                          dialect.region,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF5A6478),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: dialect.accent.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '"${dialect.greeting}"',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: dialect.accent,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      dialect.meaning,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF3E4759),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Cultural Note',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2A44),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                dialect.culturalNote,
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.5,
-                  color: Color(0xFF3E4759),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Everyday Phrases',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2A44),
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...dialect.phrases.map(
-                (entry) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${entry['phrase']}: ',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F2A44),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          entry['meaning'] ?? '',
-                          style: const TextStyle(color: Color(0xFF5A6478)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
@@ -2320,5 +2179,399 @@ class _IndiaMapPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _IndiaMapPainter oldDelegate) {
     return oldDelegate.selectedRegion != selectedRegion;
+  }
+}
+
+class DialectDetailPage extends StatefulWidget {
+  const DialectDetailPage({super.key, required this.dialect});
+
+  final DialectInfo dialect;
+
+  @override
+  State<DialectDetailPage> createState() => _DialectDetailPageState();
+}
+
+class _DialectDetailPageState extends State<DialectDetailPage> {
+  bool _isPlaying = false;
+  bool _isSlowMode = false;
+
+  List<String> _characteristicsFor(DialectInfo dialect) {
+    return [
+      'Belongs to the ${dialect.family} language family (${dialect.language}).',
+      'Commonly spoken across ${dialect.state} and neighboring communities.',
+      dialect.summary,
+      'Preserves warm regional greetings such as "${dialect.greeting}".',
+    ];
+  }
+
+  void _toggleAudio() {
+    setState(() => _isPlaying = !_isPlaying);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            _isPlaying
+                ? 'Playing pronunciation (${_isSlowMode ? 'slow' : 'normal'}): "${widget.dialect.greeting}"'
+                : 'Pronunciation stopped.',
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dialect = widget.dialect;
+    final characteristics = _characteristicsFor(dialect);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          dialect.name,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Heading & Region banner
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [dialect.accent, const Color(0xFF1F2A44)],
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _DetailBadge(label: dialect.language),
+                            _DetailBadge(label: dialect.family),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          dialect.name,
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.location_on_rounded,
+                              size: 16,
+                              color: Color(0xFFF6D5A9),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${dialect.region}  •  ${dialect.state}',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // Audio Pronunciation Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFEAE2D6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.volume_up_rounded,
+                              color: dialect.accent,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Audio Pronunciation',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF1F2A44),
+                                ),
+                              ),
+                            ),
+                            ChoiceChip(
+                              label: Text(
+                                _isSlowMode ? '0.75x Slow' : '1x Normal',
+                              ),
+                              selected: _isSlowMode,
+                              onSelected: (val) =>
+                                  setState(() => _isSlowMode = val),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          '"${dialect.greeting}"',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: dialect.accent,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          dialect.meaning,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF5A6478),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            FilledButton.icon(
+                              onPressed: _toggleAudio,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: dialect.accent,
+                                foregroundColor: Colors.white,
+                              ),
+                              icon: Icon(
+                                _isPlaying
+                                    ? Icons.stop_rounded
+                                    : Icons.play_arrow_rounded,
+                              ),
+                              label: Text(
+                                _isPlaying
+                                    ? 'Stop Audio'
+                                    : 'Play Pronunciation',
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: List.generate(10, (i) {
+                                  final heights = [
+                                    10.0,
+                                    18.0,
+                                    14.0,
+                                    24.0,
+                                    16.0,
+                                    22.0,
+                                    12.0,
+                                    20.0,
+                                    14.0,
+                                    10.0,
+                                  ];
+                                  return AnimatedContainer(
+                                    duration: const Duration(milliseconds: 250),
+                                    margin: const EdgeInsets.only(right: 4),
+                                    width: 4,
+                                    height: _isPlaying ? heights[i] : 8,
+                                    decoration: BoxDecoration(
+                                      color: _isPlaying
+                                          ? dialect.accent
+                                          : const Color(0xFFDAD3C6),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // Description
+                  const Text(
+                    'Description',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEAE2D6)),
+                    ),
+                    child: Text(
+                      dialect.culturalNote,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.6,
+                        color: Color(0xFF3E4759),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // Key Characteristics
+                  const Text(
+                    'Key Characteristics',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...characteristics.map(
+                    (item) => Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFEAE2D6)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 18,
+                            color: dialect.accent,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              item,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: Color(0xFF3E4759),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Everyday Phrases
+                  const Text(
+                    'Everyday Phrases',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEAE2D6)),
+                    ),
+                    child: Column(
+                      children: dialect.phrases.map((entry) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${entry['phrase']}: ',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1F2A44),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  entry['meaning'] ?? '',
+                                  style: const TextStyle(
+                                    color: Color(0xFF5A6478),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailBadge extends StatelessWidget {
+  const _DetailBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 }

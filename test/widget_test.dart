@@ -33,6 +33,14 @@ void main() {
     expect(find.text('Bhojpuri'), findsNothing);
     expect(find.text('1 result found'), findsOneWidget);
 
+    await tester.tap(find.text('Kongu Tamil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Audio Pronunciation'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
+    expect(find.text('Key Characteristics'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Dialect Archive'), findsOneWidget);
