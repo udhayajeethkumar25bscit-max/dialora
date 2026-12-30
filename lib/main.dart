@@ -4160,18 +4160,48 @@ class _DialectQuizSectionState extends State<_DialectQuizSection> {
               ),
             ),
             const SizedBox(height: 22),
-            FilledButton.icon(
-              onPressed: _retakeQuiz,
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF1F2A44),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 22,
-                  vertical: 14,
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ResultsSummaryPage(
+                          latestQuizScore: _score,
+                          totalQuestions: _quizQuestions.length,
+                          quizScores: [_score],
+                          completedActivities: const ['Dialect & Region Quiz'],
+                          savedDialects: const [],
+                        ),
+                      ),
+                    );
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFC25E3B),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                  ),
+                  icon: const Icon(Icons.assessment_rounded),
+                  label: const Text('View Full Results'),
                 ),
-              ),
-              icon: const Icon(Icons.replay_rounded),
-              label: const Text('Retake Quiz'),
+                OutlinedButton.icon(
+                  onPressed: _retakeQuiz,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                  ),
+                  icon: const Icon(Icons.replay_rounded),
+                  label: const Text('Retake Quiz'),
+                ),
+              ],
             ),
           ],
         ),
@@ -4964,6 +4994,34 @@ class _MyRecordSectionState extends State<_MyRecordSection> {
                   minHeight: 10,
                   backgroundColor: Colors.white.withValues(alpha: 0.16),
                   color: const Color(0xFFC25E3B),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ResultsSummaryPage(
+                          latestQuizScore: widget.quizScores.isEmpty
+                              ? 0
+                              : widget.quizScores.last,
+                          totalQuestions: _quizQuestions.length,
+                          quizScores: widget.quizScores,
+                          completedActivities: widget.completedActivities,
+                          savedDialects: widget.savedDialects,
+                          overallCompletionPercent: overallPercent,
+                        ),
+                      ),
+                    );
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFC25E3B),
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.assessment_rounded, size: 18),
+                  label: const Text('View Results Summary'),
                 ),
               ),
             ],
@@ -6784,5 +6842,384 @@ class _FeatureIllustrationPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _FeatureIllustrationPainter oldDelegate) {
     return oldDelegate.type != type || oldDelegate.color != color;
+  }
+}
+
+class ResultsSummaryPage extends StatelessWidget {
+  const ResultsSummaryPage({
+    super.key,
+    required this.latestQuizScore,
+    required this.totalQuestions,
+    required this.quizScores,
+    required this.completedActivities,
+    required this.savedDialects,
+    this.overallCompletionPercent,
+  });
+
+  final int latestQuizScore;
+  final int totalQuestions;
+  final List<int> quizScores;
+  final List<String> completedActivities;
+  final List<DialectInfo> savedDialects;
+  final int? overallCompletionPercent;
+
+  String _badgeForPercent(int percent) {
+    if (percent >= 90) return 'Dialect Master';
+    if (percent >= 70) return 'Culture Explorer';
+    if (percent >= 40) return 'Rising Learner';
+    return 'Getting Started';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bestScore = quizScores.isEmpty
+        ? latestQuizScore
+        : quizScores.reduce((a, b) => a > b ? a : b);
+    final percent = totalQuestions == 0
+        ? 0
+        : ((latestQuizScore / totalQuestions) * 100).round();
+    final progressValue = totalQuestions == 0
+        ? 0.0
+        : (latestQuizScore / totalQuestions).clamp(0.0, 1.0);
+    final badgeTitle = _badgeForPercent(percent);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Results Summary',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Score hero card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF1F2A44), Color(0xFF283A5E)],
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFC25E3B),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            badgeTitle.toUpperCase(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        SizedBox(
+                          width: 116,
+                          height: 116,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              CircularProgressIndicator(
+                                value: progressValue,
+                                strokeWidth: 10,
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.16,
+                                ),
+                                color: const Color(0xFFF3C6A8),
+                              ),
+                              Center(
+                                child: Text(
+                                  '$percent%',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Latest Quiz Score: $latestQuizScore / $totalQuestions',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Best Score: $bestScore / $totalQuestions${overallCompletionPercent != null ? '  •  Topic Progress: $overallCompletionPercent%' : ''}',
+                          style: const TextStyle(
+                            color: Color(0xFFD6DCE8),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Summary stat tiles
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _HighlightTile(
+                          value: '${savedDialects.length}',
+                          label: 'Saved Dialects',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _HighlightTile(
+                          value: '${completedActivities.length}',
+                          label: 'Activities Done',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _HighlightTile(
+                          value: '${quizScores.length}',
+                          label: 'Quiz Attempts',
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Quiz history breakdown
+                  const Text(
+                    'Quiz Score Breakdown',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEAE2D6)),
+                    ),
+                    child: quizScores.isEmpty
+                        ? const Text(
+                            'No quiz attempts recorded yet.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF5A6478),
+                            ),
+                          )
+                        : Column(
+                            children: List.generate(quizScores.length, (i) {
+                              final s = quizScores[i];
+                              final p = totalQuestions == 0
+                                  ? 0
+                                  : ((s / totalQuestions) * 100).round();
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Attempt ${i + 1}',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF1F2A44),
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          '$s / $totalQuestions ($p%)',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                            color: Color(0xFFC25E3B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: LinearProgressIndicator(
+                                        value: totalQuestions == 0
+                                            ? 0
+                                            : s / totalQuestions,
+                                        minHeight: 6,
+                                        backgroundColor: const Color(
+                                          0xFFEAE2D6,
+                                        ),
+                                        color: const Color(0xFFC25E3B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Completed Activities
+                  const Text(
+                    'Learning Record',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEAE2D6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Completed Activities',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1F2A44),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (completedActivities.isEmpty)
+                          const Text(
+                            'No completed activities yet.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF5A6478),
+                            ),
+                          )
+                        else
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: completedActivities.map((name) {
+                              return Chip(
+                                avatar: const Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 16,
+                                  color: Color(0xFF2B6B6A),
+                                ),
+                                label: Text(
+                                  name,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                backgroundColor: const Color(0xFFE7F4F2),
+                                side: BorderSide.none,
+                              );
+                            }).toList(),
+                          ),
+                        const Divider(height: 24, color: Color(0xFFEAE2D6)),
+                        const Text(
+                          'Saved Dialects',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1F2A44),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (savedDialects.isEmpty)
+                          const Text(
+                            'No saved dialects yet.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF5A6478),
+                            ),
+                          )
+                        else
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: savedDialects.map((d) {
+                              return Chip(
+                                avatar: Icon(
+                                  Icons.bookmark_rounded,
+                                  size: 16,
+                                  color: d.accent,
+                                ),
+                                label: Text(
+                                  d.name,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                backgroundColor: d.accent.withValues(
+                                  alpha: 0.1,
+                                ),
+                                side: BorderSide.none,
+                              );
+                            }).toList(),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  Center(
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1F2A44),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                      ),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      label: const Text('Back to Learning'),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

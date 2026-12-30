@@ -101,10 +101,17 @@ void main() {
     await tester.tap(find.text('My Record'));
     await tester.pumpAndSettle();
     expect(find.text('Overall Learning Progress'), findsOneWidget);
+    expect(find.text('View Results Summary'), findsOneWidget);
     expect(find.text('Saved Dialects'), findsOneWidget);
     expect(find.text('Completed Activities'), findsOneWidget);
     expect(find.text('Quiz Scores'), findsOneWidget);
     expect(find.text('Topic Completion'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsWidgets);
+
+    await tester.tap(find.text('View Results Summary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Results Summary'), findsOneWidget);
+    expect(find.text('Quiz Score Breakdown'), findsOneWidget);
+    expect(find.text('Learning Record'), findsOneWidget);
   });
 }
