@@ -9,24 +9,148 @@ class DialoraApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seedColor = Color(0xFFC25E3B);
+    // Warm cultural earth palette: terracotta, deep indigo, sandstone & parchment
+    const terracotta = Color(0xFFB8532F);
+    const deepIndigo = Color(0xFF1F2A44);
+    const parchment = Color(0xFFFAF5EC);
+    const warmClay = Color(0xFFF2E6D6);
+    const darkInk = Color(0xFF1C2434);
+    const mutedSlate = Color(0xFF4F5A6E);
+
+    final baseTextTheme = ThemeData.light().textTheme.apply(
+      bodyColor: darkInk,
+      displayColor: deepIndigo,
+    );
+
     return MaterialApp(
       title: 'Dialora',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: seedColor,
-          primary: seedColor,
-          secondary: const Color(0xFF1F2A44),
-          surface: const Color(0xFFFAF6F0),
+          seedColor: terracotta,
+          primary: terracotta,
+          secondary: deepIndigo,
+          tertiary: const Color(0xFF2B6B6A),
+          surface: parchment,
+          surfaceContainerHighest: warmClay,
+          onSurface: darkInk,
         ),
-        scaffoldBackgroundColor: const Color(0xFFFAF6F0),
+        scaffoldBackgroundColor: parchment,
+        textTheme: baseTextTheme.copyWith(
+          headlineLarge: baseTextTheme.headlineLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            height: 1.18,
+            letterSpacing: -0.4,
+          ),
+          headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            height: 1.22,
+          ),
+          titleLarge: baseTextTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: deepIndigo,
+          ),
+          titleMedium: baseTextTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: deepIndigo,
+          ),
+          bodyLarge: baseTextTheme.bodyLarge?.copyWith(
+            height: 1.55,
+            color: darkInk,
+          ),
+          bodyMedium: baseTextTheme.bodyMedium?.copyWith(
+            height: 1.48,
+            color: mutedSlate,
+          ),
+        ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFFAF6F0),
-          foregroundColor: Color(0xFF1F2A44),
+          backgroundColor: parchment,
+          foregroundColor: deepIndigo,
           elevation: 0,
           scrolledUnderElevation: 1,
+          surfaceTintColor: Colors.transparent,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            foregroundColor: deepIndigo,
+            side: const BorderSide(color: Color(0xFFD5C8B6), width: 1.3),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 44),
+            foregroundColor: terracotta,
+            textStyle: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: Colors.white,
+          selectedColor: deepIndigo,
+          side: const BorderSide(color: Color(0xFFE5DACB)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          labelStyle: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: deepIndigo,
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFEAE2D6)),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFFE5DACB),
+          thickness: 1,
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: deepIndigo,
+          contentTextStyle: const TextStyle(
+            color: Colors.white,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+          ),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
       home: const DialoraHomePage(),
