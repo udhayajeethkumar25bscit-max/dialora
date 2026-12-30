@@ -44,6 +44,8 @@ void main() {
 
     expect(find.text('Common Words'), findsOneWidget);
     expect(find.text('Vaanga'), findsOneWidget);
+    expect(find.text('Same Phrase, Three Regions'), findsOneWidget);
+    expect(find.text('"How are you?"'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();

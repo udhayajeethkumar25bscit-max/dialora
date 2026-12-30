@@ -1033,6 +1033,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 28),
 
+        // Visual 3-region phrase comparison
+        const _RegionalPhraseComparisonSection(),
+
+        const SizedBox(height: 28),
+
         // Traditions section
         const Text(
           'Culture Through Language',
@@ -3117,6 +3122,312 @@ class _ListenAndLearnSectionState extends State<_ListenAndLearnSection> {
           );
         }),
       ],
+    );
+  }
+}
+
+class _RegionPhraseVariant {
+  const _RegionPhraseVariant({
+    required this.region,
+    required this.dialect,
+    required this.expression,
+    required this.pronunciation,
+    required this.toneNote,
+    required this.color,
+  });
+
+  final String region;
+  final String dialect;
+  final String expression;
+  final String pronunciation;
+  final String toneNote;
+  final Color color;
+}
+
+class _PhraseComparisonSet {
+  const _PhraseComparisonSet({
+    required this.englishPhrase,
+    required this.variants,
+  });
+
+  final String englishPhrase;
+  final List<_RegionPhraseVariant> variants;
+}
+
+const List<_PhraseComparisonSet> _phraseComparisons = [
+  _PhraseComparisonSet(
+    englishPhrase: 'How are you?',
+    variants: [
+      _RegionPhraseVariant(
+        region: 'South',
+        dialect: 'Kongu Tamil',
+        expression: 'Nallaa irukkeengalaa?',
+        pronunciation: 'nal-laa i-ruk-keen-ga-laa',
+        toneNote: 'Polite plural ending showing warmth and respect.',
+        color: Color(0xFFC25E3B),
+      ),
+      _RegionPhraseVariant(
+        region: 'North',
+        dialect: 'Bhojpuri',
+        expression: 'Kaisan baa?',
+        pronunciation: 'kai-san baa',
+        toneNote: 'Short, friendly everyday greeting full of warmth.',
+        color: Color(0xFF2B6B6A),
+      ),
+      _RegionPhraseVariant(
+        region: 'West',
+        dialect: 'Konkani',
+        expression: 'Koso asa?',
+        pronunciation: 'ko-so a-saa',
+        toneNote: 'Casual coastal phrasing often followed by family news.',
+        color: Color(0xFF4A5D9E),
+      ),
+    ],
+  ),
+  _PhraseComparisonSet(
+    englishPhrase: 'Thank you',
+    variants: [
+      _RegionPhraseVariant(
+        region: 'South',
+        dialect: 'Kongu Tamil',
+        expression: 'Romba nandri',
+        pronunciation: 'rom-baa nan-dree',
+        toneNote: 'Literally “great gratitude” in everyday courtesy.',
+        color: Color(0xFFC25E3B),
+      ),
+      _RegionPhraseVariant(
+        region: 'North',
+        dialect: 'Awadhi',
+        expression: 'Bahut sukriya',
+        pronunciation: 'ba-hut shuk-ri-yaa',
+        toneNote: 'Gentle, courtly expression rooted in hospitality.',
+        color: Color(0xFF2B6B6A),
+      ),
+      _RegionPhraseVariant(
+        region: 'West',
+        dialect: 'Konkani',
+        expression: 'Deva borem korum',
+        pronunciation: 'de-vaa bo-rem ko-rum',
+        toneNote: 'Literally “May God do good to you.”',
+        color: Color(0xFF4A5D9E),
+      ),
+    ],
+  ),
+  _PhraseComparisonSet(
+    englishPhrase: 'Welcome / Hello',
+    variants: [
+      _RegionPhraseVariant(
+        region: 'South',
+        dialect: 'Kongu Tamil',
+        expression: 'Vaanga, vaanga',
+        pronunciation: 'vaan-ga vaan-ga',
+        toneNote: 'Repeated warmly to invite guests right inside.',
+        color: Color(0xFFC25E3B),
+      ),
+      _RegionPhraseVariant(
+        region: 'East',
+        dialect: 'Bengali (Rarh)',
+        expression: 'Namaskar',
+        pronunciation: 'na-mas-kaar',
+        toneNote: 'Graceful literary greeting used across generations.',
+        color: Color(0xFFB37B24),
+      ),
+      _RegionPhraseVariant(
+        region: 'Northeast',
+        dialect: 'Assamese (Kamrupi)',
+        expression: 'Nomoskar',
+        pronunciation: 'no-mos-kaar',
+        toneNote: 'Rounded vowel sound echoing Brahmaputra folk speech.',
+        color: Color(0xFF5E7A3C),
+      ),
+    ],
+  ),
+];
+
+class _RegionalPhraseComparisonSection extends StatefulWidget {
+  const _RegionalPhraseComparisonSection();
+
+  @override
+  State<_RegionalPhraseComparisonSection> createState() =>
+      _RegionalPhraseComparisonSectionState();
+}
+
+class _RegionalPhraseComparisonSectionState
+    extends State<_RegionalPhraseComparisonSection> {
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final currentSet = _phraseComparisons[_selectedIndex];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3ECE2),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE5DACB)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(
+                Icons.compare_arrows_rounded,
+                color: Color(0xFFC25E3B),
+                size: 22,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Same Phrase, Three Regions',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Compare how a common English phrase sounds across different regional dialects.',
+            style: TextStyle(fontSize: 13.5, color: Color(0xFF5A6478)),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(_phraseComparisons.length, (index) {
+              final selected = _selectedIndex == index;
+              return ChoiceChip(
+                label: Text('"${_phraseComparisons[index].englishPhrase}"'),
+                selected: selected,
+                onSelected: (_) => setState(() => _selectedIndex = index),
+                selectedColor: const Color(0xFF1F2A44),
+                backgroundColor: Colors.white,
+                side: BorderSide(
+                  color: selected
+                      ? const Color(0xFF1F2A44)
+                      : const Color(0xFFEAE2D6),
+                ),
+                labelStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? Colors.white : const Color(0xFF1F2A44),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isThreeCol = constraints.maxWidth >= 660;
+              const spacing = 12.0;
+              final cardWidth = isThreeCol
+                  ? (constraints.maxWidth - spacing * 2) / 3
+                  : constraints.maxWidth;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: currentSet.variants.map((variant) {
+                  return SizedBox(
+                    width: cardWidth,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFEAE2D6)),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(height: 5, color: variant.color),
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 9,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: variant.color.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Text(
+                                        variant.region,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: variant.color,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        variant.dialect,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF5A6478),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  '"${variant.expression}"',
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF1F2A44),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '/${variant.pronunciation}/',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontStyle: FontStyle.italic,
+                                    color: variant.color,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  variant.toneNote,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    height: 1.4,
+                                    color: Color(0xFF4F586B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
