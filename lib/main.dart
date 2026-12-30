@@ -1647,15 +1647,18 @@ class _DialectMapIllustration extends StatelessWidget {
             children: [
               const Icon(Icons.map_rounded, size: 15, color: Color(0xFFF3C6A8)),
               const SizedBox(width: 6),
-              const Text(
-                'Regional Dialect Map',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              const Expanded(
+                child: Text(
+                  'Regional Dialect Map',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
