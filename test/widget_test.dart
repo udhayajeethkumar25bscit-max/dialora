@@ -38,8 +38,12 @@ void main() {
     expect(find.text('Audio Pronunciation'), findsOneWidget);
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Key Characteristics'), findsOneWidget);
+    expect(find.text('Common Words'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
+
+    expect(find.text('Common Words'), findsOneWidget);
+    expect(find.text('Vaanga'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();

@@ -1024,7 +1024,12 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
           child: _buildSearchSection(heading: 'Featured Dialects'),
         ),
 
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
+
+        // Common Words section
+        const _CommonWordsSection(),
+
+        const SizedBox(height: 28),
 
         // Traditions section
         const Text(
@@ -2494,14 +2499,19 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
 
                   const SizedBox(height: 18),
 
-                  // Everyday Phrases
+                  // Common Words
                   const Text(
-                    'Everyday Phrases',
+                    'Common Words',
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF1F2A44),
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Regional words and expressions with English meanings.',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF5A6478)),
                   ),
                   const SizedBox(height: 10),
                   Container(
@@ -2519,18 +2529,34 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${entry['phrase']}: ',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1F2A44),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: dialect.accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  entry['phrase'] ?? '',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: dialect.accent,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  entry['meaning'] ?? '',
-                                  style: const TextStyle(
-                                    color: Color(0xFF5A6478),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 3),
+                                  child: Text(
+                                    entry['meaning'] ?? '',
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      color: Color(0xFF3E4759),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -2540,6 +2566,7 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
                       }).toList(),
                     ),
                   ),
+
                   const SizedBox(height: 28),
                 ],
               ),
@@ -2547,6 +2574,171 @@ class _DialectDetailPageState extends State<DialectDetailPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CommonWordItem {
+  const _CommonWordItem({
+    required this.word,
+    required this.meaning,
+    required this.dialect,
+    required this.color,
+  });
+
+  final String word;
+  final String meaning;
+  final String dialect;
+  final Color color;
+}
+
+const List<_CommonWordItem> _commonWords = [
+  _CommonWordItem(
+    word: 'Vaanga',
+    meaning: 'Welcome / Come in',
+    dialect: 'Kongu Tamil',
+    color: Color(0xFFC25E3B),
+  ),
+  _CommonWordItem(
+    word: 'Pranaam',
+    meaning: 'Respectful greeting',
+    dialect: 'Bhojpuri',
+    color: Color(0xFF2B6B6A),
+  ),
+  _CommonWordItem(
+    word: 'Boro',
+    meaning: 'Good / Well',
+    dialect: 'Konkani',
+    color: Color(0xFF4A5D9E),
+  ),
+  _CommonWordItem(
+    word: 'Braw',
+    meaning: 'Lovely / Fine',
+    dialect: 'Scots',
+    color: Color(0xFF7B4B6A),
+  ),
+  _CommonWordItem(
+    word: 'Bhalo',
+    meaning: 'Good / Doing well',
+    dialect: 'Bengali (Rarh)',
+    color: Color(0xFFB37B24),
+  ),
+  _CommonWordItem(
+    word: 'Nomoskar',
+    meaning: 'Hello / Greetings',
+    dialect: 'Assamese (Kamrupi)',
+    color: Color(0xFF5E7A3C),
+  ),
+  _CommonWordItem(
+    word: 'Sukriya',
+    meaning: 'Thank you',
+    dialect: 'Awadhi',
+    color: Color(0xFF3A7D6C),
+  ),
+  _CommonWordItem(
+    word: 'Mi bara ahe',
+    meaning: 'I am fine',
+    dialect: 'Varhadi Marathi',
+    color: Color(0xFF3C6382),
+  ),
+];
+
+class _CommonWordsSection extends StatelessWidget {
+  const _CommonWordsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Common Words',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2A44),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Everyday regional words paired with their English meanings.',
+          style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+        ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 560;
+            const spacing = 12.0;
+            final cardWidth = isWide
+                ? (constraints.maxWidth - spacing) / 2
+                : constraints.maxWidth;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: _commonWords.map((item) {
+                return SizedBox(
+                  width: cardWidth,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFEAE2D6)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.word,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF1F2A44),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.meaning,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF5A6478),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: item.color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            item.dialect,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: item.color,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
     );
   }
 }
