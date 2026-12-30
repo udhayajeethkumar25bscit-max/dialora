@@ -641,7 +641,7 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
       case 3:
         return const Padding(
           padding: EdgeInsets.only(top: 8, bottom: 28),
-          child: _FlashcardsActivitySection(),
+          child: _ActivitiesHubSection(),
         );
       case 4:
         return _buildSectionPlaceholder(
@@ -3741,6 +3741,448 @@ class _FlashcardsActivitySectionState
                     : const Color(0xFF5A6478),
               ),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActivitiesHubSection extends StatefulWidget {
+  const _ActivitiesHubSection();
+
+  @override
+  State<_ActivitiesHubSection> createState() => _ActivitiesHubSectionState();
+}
+
+class _ActivitiesHubSectionState extends State<_ActivitiesHubSection> {
+  int _selectedMode = 0; // 0 = Flashcards, 1 = Quiz
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            ChoiceChip(
+              avatar: const Icon(Icons.style_rounded, size: 16),
+              label: const Text('Flashcards'),
+              selected: _selectedMode == 0,
+              onSelected: (_) => setState(() => _selectedMode = 0),
+              selectedColor: const Color(0xFF1F2A44),
+              backgroundColor: Colors.white,
+              side: BorderSide(
+                color: _selectedMode == 0
+                    ? const Color(0xFF1F2A44)
+                    : const Color(0xFFEAE2D6),
+              ),
+              labelStyle: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: _selectedMode == 0
+                    ? Colors.white
+                    : const Color(0xFF1F2A44),
+              ),
+            ),
+            ChoiceChip(
+              avatar: const Icon(Icons.quiz_rounded, size: 16),
+              label: const Text('Quiz'),
+              selected: _selectedMode == 1,
+              onSelected: (_) => setState(() => _selectedMode = 1),
+              selectedColor: const Color(0xFFC25E3B),
+              backgroundColor: Colors.white,
+              side: BorderSide(
+                color: _selectedMode == 1
+                    ? const Color(0xFFC25E3B)
+                    : const Color(0xFFEAE2D6),
+              ),
+              labelStyle: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: _selectedMode == 1
+                    ? Colors.white
+                    : const Color(0xFF1F2A44),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        if (_selectedMode == 0)
+          const _FlashcardsActivitySection()
+        else
+          const _DialectQuizSection(),
+      ],
+    );
+  }
+}
+
+class _QuizQuestion {
+  const _QuizQuestion({
+    required this.question,
+    required this.options,
+    required this.correctIndex,
+    required this.explanation,
+  });
+
+  final String question;
+  final List<String> options;
+  final int correctIndex;
+  final String explanation;
+}
+
+const List<_QuizQuestion> _quizQuestions = [
+  _QuizQuestion(
+    question: 'Which region of India is Kongu Tamil primarily spoken in?',
+    options: [
+      'Western Tamil Nadu',
+      'Lower Assam',
+      'Coastal Goa',
+      'Eastern Bihar',
+    ],
+    correctIndex: 0,
+    explanation: 'Kongu Tamil is spoken across Coimbatore, Erode, Tiruppur, and Salem in western Tamil Nadu.',
+  ),
+  _QuizQuestion(
+    question:
+        'Which language family does Tamil (including Kongu Tamil) belong to?',
+    options: ['Indo-Aryan', 'Dravidian', 'Germanic', 'Austroasiatic'],
+    correctIndex: 1,
+    explanation:
+        'Tamil is a classical language of the Dravidian language family.',
+  ),
+  _QuizQuestion(
+    question: 'What does the Bhojpuri greeting "Pranaam, kaisan baa?" mean?',
+    options: [
+      'Thank you very much',
+      'Where is the market?',
+      'Greetings, how are things?',
+      'Have a safe journey',
+    ],
+    correctIndex: 2,
+    explanation:
+        '"Kaisan baa?" is a warm everyday way to ask how things are going.',
+  ),
+  _QuizQuestion(
+    question: 'Which dialect is closely tied to Bihu celebrations in Assam?',
+    options: ['Varhadi Marathi', 'Assamese (Kamrupi)', 'Konkani', 'Scots'],
+    correctIndex: 1,
+    explanation: 'Kamrupi Assamese is spoken in lower Assam (Northeast India) and echoes Bihu folk traditions.',
+  ),
+  _QuizQuestion(
+    question:
+        'Which coastal western region is famous for the Konkani language?',
+    options: [
+      'Lowland Scotland',
+      'Awadh, Uttar Pradesh',
+      'Goa & Coastal Karnataka',
+      'Western Bengal',
+    ],
+    correctIndex: 2,
+    explanation: 'Konkani is widely spoken along India’s western coast in Goa and coastal Karnataka.',
+  ),
+];
+
+class _DialectQuizSection extends StatefulWidget {
+  const _DialectQuizSection();
+
+  @override
+  State<_DialectQuizSection> createState() => _DialectQuizSectionState();
+}
+
+class _DialectQuizSectionState extends State<_DialectQuizSection> {
+  int _questionIndex = 0;
+  int? _selectedOption;
+  int _score = 0;
+  bool _quizFinished = false;
+
+  void _selectOption(int index) {
+    if (_selectedOption != null) return;
+    final question = _quizQuestions[_questionIndex];
+    setState(() {
+      _selectedOption = index;
+      if (index == question.correctIndex) {
+        _score++;
+      }
+    });
+  }
+
+  void _nextQuestion() {
+    if (_questionIndex < _quizQuestions.length - 1) {
+      setState(() {
+        _questionIndex++;
+        _selectedOption = null;
+      });
+    } else {
+      setState(() => _quizFinished = true);
+    }
+  }
+
+  void _retakeQuiz() {
+    setState(() {
+      _questionIndex = 0;
+      _selectedOption = null;
+      _score = 0;
+      _quizFinished = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_quizFinished) {
+      final percent = ((_score / _quizQuestions.length) * 100).round();
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFEAE2D6)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFC25E3B).withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.emoji_events_rounded,
+                size: 40,
+                color: Color(0xFFC25E3B),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Quiz Complete!',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1F2A44),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'You scored $_score out of ${_quizQuestions.length} ($percent%)',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF5A6478),
+              ),
+            ),
+            const SizedBox(height: 22),
+            FilledButton.icon(
+              onPressed: _retakeQuiz,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1F2A44),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 14,
+                ),
+              ),
+              icon: const Icon(Icons.replay_rounded),
+              label: const Text('Retake Quiz'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final question = _quizQuestions[_questionIndex];
+    final progress = (_questionIndex + 1) / _quizQuestions.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Dialect & Region Quiz',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F2A44),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Test your knowledge of regional dialects, greetings, and language families.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1F2A44),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                'Score: $_score',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 7,
+            backgroundColor: const Color(0xFFEAE2D6),
+            color: const Color(0xFFC25E3B),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Question ${_questionIndex + 1} of ${_quizQuestions.length}',
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF5A6478),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFEAE2D6)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                question.question,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1F2A44),
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 18),
+              ...List.generate(question.options.length, (index) {
+                final option = question.options[index];
+                final answered = _selectedOption != null;
+                final isSelected = _selectedOption == index;
+                final isCorrect = index == question.correctIndex;
+
+                Color borderColor = const Color(0xFFEAE2D6);
+                Color bgColor = const Color(0xFFFAF6F0);
+                IconData? statusIcon;
+                Color iconColor = const Color(0xFF5A6478);
+
+                if (answered) {
+                  if (isCorrect) {
+                    borderColor = const Color(0xFF2B6B6A);
+                    bgColor = const Color(0xFFE7F4F2);
+                    statusIcon = Icons.check_circle_rounded;
+                    iconColor = const Color(0xFF2B6B6A);
+                  } else if (isSelected) {
+                    borderColor = const Color(0xFFC25E3B);
+                    bgColor = const Color(0xFFFCEEE9);
+                    statusIcon = Icons.cancel_rounded;
+                    iconColor = const Color(0xFFC25E3B);
+                  }
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: answered ? null : () => _selectOption(index),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: borderColor,
+                            width: answered && (isCorrect || isSelected)
+                                ? 1.8
+                                : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                option,
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF1F2A44),
+                                ),
+                              ),
+                            ),
+                            if (statusIcon != null)
+                              Icon(statusIcon, size: 20, color: iconColor),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              if (_selectedOption != null) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3ECE2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    question.explanation,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: Color(0xFF3E4759),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: _nextQuestion,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFC25E3B),
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    label: Text(
+                      _questionIndex < _quizQuestions.length - 1
+                          ? 'Next Question'
+                          : 'See Results',
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ],

@@ -67,5 +67,10 @@ void main() {
     await tester.tap(find.text('Tap to reveal meaning'));
     await tester.pumpAndSettle();
     expect(find.text('ENGLISH MEANING'), findsOneWidget);
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dialect & Region Quiz'), findsOneWidget);
+    expect(find.text('Question 1 of 5'), findsOneWidget);
   });
 }
