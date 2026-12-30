@@ -59,6 +59,8 @@ void main() {
     expect(find.text('Festivals'), findsOneWidget);
     expect(find.text('Foods'), findsOneWidget);
     expect(find.text('Symbols'), findsOneWidget);
+    expect(find.text('Regional Stories & Folklore'), findsOneWidget);
+    expect(find.text('The Banyan Tree’s Shade'), findsOneWidget);
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();

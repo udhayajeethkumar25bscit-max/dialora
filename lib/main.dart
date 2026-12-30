@@ -1111,6 +1111,11 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 28),
 
+        // Regional Stories & Folklore
+        const _RegionalStoriesSection(),
+
+        const SizedBox(height: 28),
+
         // Traditions section
         const Text(
           'Culture Through Language',
@@ -6231,6 +6236,262 @@ class _CulturalGallerySectionState extends State<_CulturalGallerySection> {
             );
           },
         ),
+      ],
+    );
+  }
+}
+
+class _RegionalStory {
+  const _RegionalStory({
+    required this.title,
+    required this.dialect,
+    required this.region,
+    required this.dialectExcerpt,
+    required this.englishTranslation,
+    required this.moral,
+    required this.color,
+  });
+
+  final String title;
+  final String dialect;
+  final String region;
+  final String dialectExcerpt;
+  final String englishTranslation;
+  final String moral;
+  final Color color;
+}
+
+const List<_RegionalStory> _regionalStories = [
+  _RegionalStory(
+    title: 'The Banyan Tree’s Shade',
+    dialect: 'Kongu Tamil',
+    region: 'South • Western Tamil Nadu',
+    dialectExcerpt: '"Oorukku naduvula oru periya aalamaram irundhuchu. Veyil kaalam vandhaa, ellaarum anga vandhu ‘vaanga, ukkaarunga’ nu sollitu nizhalla iruppaanga."',
+    englishTranslation: 'In the center of the village stood a great banyan tree. Whenever summer arrived, everyone gathered there saying, "Come, sit awhile," sharing its cool shade together.',
+    moral: 'Shared shade makes the hardest summer feel gentle.',
+    color: Color(0xFFC25E3B),
+  ),
+  _RegionalStory(
+    title: 'The Sparrow and the Grain',
+    dialect: 'Bhojpuri',
+    region: 'North • Bihar & Eastern UP',
+    dialectExcerpt: '"Ek din eko chirai khet se chhota daana leke aail. Baaki sab chidiya ke bolawal: ‘aawa, mil ke khaa jaai, sabka bhookh mit jaai.’"',
+    englishTranslation: 'One day a little sparrow brought a single grain from the field. She called out to the other birds: "Come, let us share it together so everyone’s hunger fades."',
+    moral: 'Even the smallest harvest grows larger when shared with kindness.',
+    color: Color(0xFF2B6B6A),
+  ),
+  _RegionalStory(
+    title: 'The Lantern by the Shore',
+    dialect: 'Konkani',
+    region: 'West • Goa & Coastal Karnataka',
+    dialectExcerpt: '"Saanj jali ki aaji darya kinare ek divo dhorit. ‘Konu vaat chuklo zalear, divo poloun ghara yevum,’ ti mhonntali."',
+    englishTranslation: 'Every evening, grandmother placed a lantern by the seashore. "If anyone loses their way, may they see this light and return home safely," she would say.',
+    moral: 'A steady welcome can guide travelers home across dark waters.',
+    color: Color(0xFF4A5D9E),
+  ),
+  _RegionalStory(
+    title: 'The First Drum of Bihu',
+    dialect: 'Assamese (Kamrupi)',
+    region: 'Northeast • Lower Assam',
+    dialectExcerpt: '"Bohag aahile gaonor sob manuh dhol bajai uthe. ‘Nomoskar, bhal ase ne?’ buli hasi-dhemali kori notun bosorok adori ane."',
+    englishTranslation: 'When spring arrives, the whole village wakes to the beat of the dhol. Greeting each other with smiles and laughter, they welcome the new year together.',
+    moral: 'Joy multiplies when every voice joins the same song.',
+    color: Color(0xFF5E7A3C),
+  ),
+];
+
+class _RegionalStoriesSection extends StatefulWidget {
+  const _RegionalStoriesSection();
+
+  @override
+  State<_RegionalStoriesSection> createState() =>
+      _RegionalStoriesSectionState();
+}
+
+class _RegionalStoriesSectionState extends State<_RegionalStoriesSection> {
+  final Set<int> _expandedTranslations = <int>{0};
+
+  void _toggleTranslation(int index) {
+    setState(() {
+      if (_expandedTranslations.contains(index)) {
+        _expandedTranslations.remove(index);
+      } else {
+        _expandedTranslations.add(index);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: const [
+            Icon(
+              Icons.auto_stories_rounded,
+              color: Color(0xFFC25E3B),
+              size: 22,
+            ),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Regional Stories & Folklore',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1F2A44),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Short folk tales presented in regional dialects with optional English translations.',
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF5A6478)),
+        ),
+        const SizedBox(height: 14),
+        ...List.generate(_regionalStories.length, (index) {
+          final story = _regionalStories[index];
+          final showTranslation = _expandedTranslations.contains(index);
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(height: 4, color: story.color),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: story.color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              story.dialect,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: story.color,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            story.region,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: Color(0xFF6B7385),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        story.title,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1F2A44),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFAF6F0),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFEAE2D6)),
+                        ),
+                        child: Text(
+                          story.dialectExcerpt,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            height: 1.5,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w600,
+                            color: story.color,
+                          ),
+                        ),
+                      ),
+                      if (showTranslation) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          story.englishTranslation,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            height: 1.5,
+                            color: Color(0xFF3E4759),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.spa_rounded,
+                              size: 16,
+                              color: story.color,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Moral: ${story.moral}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1F2A44),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => _toggleTranslation(index),
+                          icon: Icon(
+                            showTranslation
+                                ? Icons.visibility_off_outlined
+                                : Icons.translate_rounded,
+                            size: 16,
+                          ),
+                          label: Text(
+                            showTranslation
+                                ? 'Hide Translation'
+                                : 'Show Translation',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
       ],
     );
   }
