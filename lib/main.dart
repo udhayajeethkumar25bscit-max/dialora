@@ -37,6 +37,8 @@ class DialoraApp extends StatelessWidget {
 class DialectInfo {
   const DialectInfo({
     required this.name,
+    required this.language,
+    required this.state,
     required this.region,
     required this.greeting,
     required this.meaning,
@@ -47,6 +49,8 @@ class DialectInfo {
   });
 
   final String name;
+  final String language;
+  final String state;
   final String region;
   final String greeting;
   final String meaning;
@@ -59,6 +63,8 @@ class DialectInfo {
 const List<DialectInfo> _featuredDialects = [
   DialectInfo(
     name: 'Kongu Tamil',
+    language: 'Tamil',
+    state: 'Tamil Nadu',
     region: 'Western Tamil Nadu, India',
     greeting: 'Vaanga, nallaa irukkeengalaa?',
     meaning: 'Welcome, are you doing well?',
@@ -73,6 +79,8 @@ const List<DialectInfo> _featuredDialects = [
   ),
   DialectInfo(
     name: 'Bhojpuri',
+    language: 'Bhojpuri',
+    state: 'Bihar & Uttar Pradesh',
     region: 'Bihar & Eastern UP, India',
     greeting: 'Pranaam, kaisan baa?',
     meaning: 'Greetings, how are things?',
@@ -88,6 +96,8 @@ const List<DialectInfo> _featuredDialects = [
   ),
   DialectInfo(
     name: 'Konkani',
+    language: 'Konkani',
+    state: 'Goa & Karnataka',
     region: 'Goa & Coastal Karnataka, India',
     greeting: 'Dev boro dis dium',
     meaning: 'May God give you a good day',
@@ -103,6 +113,8 @@ const List<DialectInfo> _featuredDialects = [
   ),
   DialectInfo(
     name: 'Scots',
+    language: 'Scots',
+    state: 'Scotland',
     region: 'Lowland Scotland, UK',
     greeting: 'Fit like / Hoo are ye daein?',
     meaning: 'How are you doing?',
@@ -172,13 +184,209 @@ const List<_NavItem> _navItems = [
 
 class _DialoraHomePageState extends State<DialoraHomePage> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
   final GlobalKey _dialectsKey = GlobalKey();
   int _selectedTabIndex = 0;
+  String _searchQuery = '';
+  String _searchFilter = 'All';
+
+  static const List<String> _searchFilters = [
+    'All',
+    'Region',
+    'Language',
+    'State',
+  ];
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  List<DialectInfo> get _filteredDialects {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return _featuredDialects;
+
+    return _featuredDialects.where((dialect) {
+      switch (_searchFilter) {
+        case 'Region':
+          return dialect.region.toLowerCase().contains(query);
+        case 'Language':
+          return dialect.language.toLowerCase().contains(query) ||
+              dialect.name.toLowerCase().contains(query);
+        case 'State':
+          return dialect.state.toLowerCase().contains(query);
+        default:
+          return dialect.name.toLowerCase().contains(query) ||
+              dialect.language.toLowerCase().contains(query) ||
+              dialect.state.toLowerCase().contains(query) ||
+              dialect.region.toLowerCase().contains(query);
+      }
+    }).toList();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _searchFilter = 'All';
+    });
+  }
+
+  Widget _buildSearchSection({required String heading}) {
+    final results = _filteredDialects;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          heading,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2A44),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Search dialects by region, language, or state.',
+          style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _searchQuery = value),
+          decoration: InputDecoration(
+            hintText: _searchFilter == 'All'
+                ? 'Search by region, language, or state...'
+                : 'Search by $_searchFilter...',
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: Color(0xFF5A6478),
+            ),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Clear search',
+                    onPressed: _clearSearch,
+                  )
+                : null,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFEAE2D6)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFEAE2D6)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: Color(0xFFC25E3B),
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _searchFilters.map((filter) {
+              final selected = _searchFilter == filter;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(filter),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _searchFilter = filter),
+                  selectedColor: const Color(0xFF1F2A44),
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: selected
+                        ? const Color(0xFF1F2A44)
+                        : const Color(0xFFEAE2D6),
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? Colors.white : const Color(0xFF1F2A44),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_searchQuery.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              '${results.length} ${results.length == 1 ? 'result' : 'results'} found',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF5A6478),
+              ),
+            ),
+          ),
+        if (results.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFEAE2D6)),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.search_off_rounded,
+                  size: 32,
+                  color: Color(0xFF8A92A3),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'No dialects found',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2A44),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Try searching another region, language, or state.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: Color(0xFF5A6478)),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: _clearSearch,
+                  child: const Text('Clear search'),
+                ),
+              ],
+            ),
+          )
+        else
+          ...results.map(
+            (dialect) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _DialectCard(
+                dialect: dialect,
+                onTap: () => _showDialectDetails(dialect),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   void _scrollToDialects() {
@@ -406,10 +614,9 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
   Widget _buildActiveTabContent() {
     switch (_selectedTabIndex) {
       case 1:
-        return _buildSectionPlaceholder(
-          icon: Icons.explore_rounded,
-          title: 'Explore Dialects',
-          description: 'Browse regional dialects, greetings, and cultural notes from communities around the world.',
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 24),
+          child: _buildSearchSection(heading: 'Explore Dialects'),
         );
       case 2:
         return _buildSectionPlaceholder(
@@ -532,37 +739,10 @@ class _DialoraHomePageState extends State<DialoraHomePage> {
 
         const SizedBox(height: 32),
 
-        // Featured Dialects
+        // Featured Dialects & Search
         Container(
           key: _dialectsKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Featured Dialects',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1F2A44),
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Tap any card to read its cultural note and everyday phrases.',
-                style: TextStyle(fontSize: 14, color: Color(0xFF5A6478)),
-              ),
-              const SizedBox(height: 16),
-              ..._featuredDialects.map(
-                (dialect) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _DialectCard(
-                    dialect: dialect,
-                    onTap: () => _showDialectDetails(dialect),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: _buildSearchSection(heading: 'Featured Dialects'),
         ),
 
         const SizedBox(height: 24),

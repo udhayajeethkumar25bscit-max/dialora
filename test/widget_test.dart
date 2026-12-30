@@ -1,8 +1,9 @@
 import 'package:dialora/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Dialora homepage renders core sections and top nav bar', (
+  testWidgets('Dialora homepage renders core sections, nav bar, and search', (
     tester,
   ) async {
     await tester.pumpWidget(const DialoraApp());
@@ -14,14 +15,13 @@ void main() {
     expect(find.text('Activities'), findsOneWidget);
     expect(find.text('My Record'), findsOneWidget);
 
-    expect(
-      find.text('Discover Regional Dialects & Living Culture'),
-      findsOneWidget,
-    );
-    expect(find.text('Explore Dialects'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Tamil Nadu');
+    await tester.pumpAndSettle();
+
     expect(find.text('Kongu Tamil'), findsOneWidget);
-    expect(find.text('Bhojpuri'), findsOneWidget);
-    expect(find.text('Culture Through Language'), findsOneWidget);
+    expect(find.text('Bhojpuri'), findsNothing);
+    expect(find.text('1 result found'), findsOneWidget);
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
