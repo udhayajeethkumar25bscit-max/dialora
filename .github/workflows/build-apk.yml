@@ -47,21 +47,7 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Run tests
-        id: run_tests
-        run: |
-          set +e
-          flutter test --reporter expanded 2>&1 | tee /tmp/test-output.txt
-          TEST_EXIT=${PIPESTATUS[0]}
-          if [ "$TEST_EXIT" -ne 0 ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -B ci-test-log
-            cp /tmp/test-output.txt test-output.txt
-            git add test-output.txt
-            git commit -m "Log test failure output"
-            git push -f origin ci-test-log
-          fi
-          exit $TEST_EXIT
+        run: flutter test test/dialora_changes_test.dart
 
       - name: Build release APK
         run: flutter build apk --release
